@@ -1,0 +1,148 @@
+import type { Category } from '../types/matjar';
+
+export const SEED_CATEGORIES: Category[] = [
+  {
+    id: 'cat-business-basics',
+    slug: 'business-basics',
+    section: 'learn',
+    arabicTerm: 'أسس التجارة',
+    title: {
+      en: 'Foundations & Halal Earnings',
+      ar: 'أسس التجارة والكسب الحلال',
+      ml: 'വ്യാപാര അടിസ്ഥാനങ്ങളും ഹലാൽ സമ്പാദനവും',
+    },
+    description: {
+      en: 'Introduction to Islamic business, importance of trade, honesty, and earning lawfully.',
+      ar: 'مدخل إلى التجارة الإسلامية وأهمية البيع والشراء والصدق في طلب الرزق الحلال.',
+      ml: 'ഇസ്ലാമിക വ്യാപാരത്തിനുള്ള ആമുഖം, വ്യാപാരത്തിന്റെ പ്രാധാന്യം, ഹലാൽ സമ്പാദനം.',
+    },
+    order: 1,
+    featured: true,
+  },
+  {
+    id: 'cat-amanah-ethics',
+    slug: 'amanah-ethics',
+    section: 'learn',
+    arabicTerm: 'الصدق والأمانة',
+    title: {
+      en: 'Honesty, Amanah & Fair Rights',
+      ar: 'الصدق والأمانة وحقوق المتعاملين',
+      ml: 'സത്യസന്ധത, അമാനത്ത്, നീതിയുക്തമായ അവകാശങ്ങൾ',
+    },
+    description: {
+      en: 'Trustworthiness, fair pricing, buyer and seller rights, and prohibited deceptive practices.',
+      ar: 'الأمانة والتسعير العادل وحقوق البائع والمشتري واجتناب الغش والتدليس.',
+      ml: 'വിശ്വസ്തത, ന്യായവില, വാങ്ങുന്നവരുടെയും വിൽക്കുന്നവരുടെയും അവകാശങ്ങൾ.',
+    },
+    order: 2,
+    featured: true,
+  },
+  {
+    id: 'cat-fiqh-contracts',
+    slug: 'fiqh-contracts',
+    section: 'fiqh',
+    arabicTerm: 'البيع وشروطه',
+    title: {
+      en: 'Sales, Conditions & Khiyar',
+      ar: 'البيع وشروطه والخيار',
+      ml: 'ബയ്അ്, നിബന്ധനകൾ, ഖിയാർ',
+    },
+    description: {
+      en: 'Classical rules of Bay, pillars and conditions of valid sales, and options of rescission (Khiyar).',
+      ar: 'أركان البيع وشروطه الصحيحة وأحكام الخيار في العقود المالية.',
+      ml: 'കച്ചവടത്തിന്റെ തൂണുകൾ, സാധുതയ്ക്കുള്ള നിബന്ധനകൾ, റദ്ദാക്കാനുള്ള അവകാശം (ഖിയാർ).',
+    },
+    order: 3,
+    featured: true,
+  },
+  {
+    id: 'cat-fiqh-prohibitions',
+    slug: 'fiqh-prohibitions',
+    section: 'fiqh',
+    arabicTerm: 'الربا والغرر والاحتكار',
+    title: {
+      en: 'Riba, Gharar & Ihtikar',
+      ar: 'الربا والغرر والاحتكار',
+      ml: 'രിബ, ഗറർ, പൂഴ്ത്തിവെപ്പ്',
+    },
+    description: {
+      en: 'Core prohibitions protecting market justice: usury, excessive uncertainty, and hoarding.',
+      ar: 'أبرز المحرمات التي تحمي عدالة السوق: الربا والغرر الفاحش والاحتكار.',
+      ml: 'വിപണി നീതിയെ സംരക്ഷിക്കുന്ന വിലക്കുകൾ: പലിശ, അമിത അനിശ്ചിതത്വം, പൂഴ്ത്തിവെപ്പ്.',
+    },
+    order: 4,
+    featured: true,
+  },
+  {
+    id: 'cat-fiqh-obligations',
+    slug: 'fiqh-obligations',
+    section: 'fiqh',
+    arabicTerm: 'الديون والرهن والكفالة والوكالة',
+    title: {
+      en: 'Debts, Rahn, Kafalah & Wakalah',
+      ar: 'أحكام الديون والرهن والكفالة والوكالة',
+      ml: 'കടം, പണയം, ജാമ്യം, വകാലത്ത്',
+    },
+    description: {
+      en: 'Documenting debts, collateral pledges (Rahn), third-party guarantees (Kafalah), and agency (Wakalah).',
+      ar: 'توثيق الديون وأحكام الرهن والضمان والكفالة وعقد الوكالة التجارية.',
+      ml: 'കടം രേഖപ്പെടുത്തൽ, പണയ കരാർ (റഹ്‌ൻ), ജാമ്യം (കഫാല), പ്രതിനിധാനം (വകാലത്ത്).',
+    },
+    order: 5,
+    featured: false,
+  },
+  {
+    id: 'cat-business-models',
+    slug: 'islamic-models',
+    section: 'models',
+    arabicTerm: 'النماذج التجارية',
+    title: {
+      en: 'Islamic Commercial Models',
+      ar: 'النماذج التجارية الإسلامية',
+      ml: 'ഇസ്ലാമിക വ്യാപാര മാതൃകകൾ',
+    },
+    description: {
+      en: 'Murabaha, Mudarabah, Musharakah, Salam, Istisna, and Ijarah structures explained transparently.',
+      ar: 'المرابحة والمضاربة والمشاركة والسلم والاستصناع والإجارة وشروطها وتطبيقاتها.',
+      ml: 'മുറാബഹ, മുളാറബ, മുശാറക്ക, സലം, ഇസ്തിസ്നാ, ഇജാറ കരാറുകൾ.',
+    },
+    order: 6,
+    featured: true,
+  },
+  {
+    id: 'cat-practical-guide',
+    slug: 'practical-guide',
+    section: 'guide',
+    arabicTerm: 'الدليل العملي',
+    title: {
+      en: 'Practical Trade & Digital Commerce',
+      ar: 'الدليل العملي والتجارة الرقمية',
+      ml: 'പ്രായോഗിക വ്യാപാരവും ഡിജിറ്റൽ കൊമേഴ്സും',
+    },
+    description: {
+      en: 'Everyday guidance on profit margins, credit, e-commerce, wholesale, digital payments, and staff rights.',
+      ar: 'إرشادات عملية في حساب الربح والتسعير والتجارة الإلكترونية والمدفوعات الرقمية وحقوق العمال.',
+      ml: 'ലാഭക്കണക്ക്, ക്രെഡിറ്റ്, ഓൺലൈൻ വ്യാപാരം, ഡിജിറ്റൽ പേയ്‌മെന്റുകൾ, തൊഴിലാളി അവകാശങ്ങൾ.',
+    },
+    order: 7,
+    featured: true,
+  },
+  {
+    id: 'cat-library-classics',
+    slug: 'classical-fiqh-refs',
+    section: 'library',
+    arabicTerm: 'مراجع الفقه',
+    title: {
+      en: 'Classical Fiqh & Reference Works',
+      ar: 'أمهات الكتب والمراجع الفقهية',
+      ml: 'പരമ്പരാഗത ഫിഖ്ഹ് അവലംബ ഗ്രന്ഥങ്ങൾ',
+    },
+    description: {
+      en: 'Foundational comparative jurisprudence references and contemporary commercial finance standards.',
+      ar: 'المصادر التراثية المعتمدة في الفقه المقارن والمعايير المعاصرة للمعاملات المالية.',
+      ml: 'താരതമ്യ കർമ്മശാസ്ത്രത്തിലെ ആധികാരിക ക്ലാസിക്കൽ ഗ്രന്ഥങ്ങളും ആധുനിക മാനദണ്ഡങ്ങളും.',
+    },
+    order: 8,
+    featured: false,
+  },
+];

@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user profile with isolated PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredLang": { "type": "string", "enum": ["ml", "ar", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Admin role membership marker document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Multilingual knowledge category.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "section": { "type": "string", "enum": ["learn", "fiqh", "models", "guide", "library", "qa"] },
+        "title": { "type": "object", "description": "Localized title map with ml, ar, en strings (each max 160 chars)." },
+        "description": { "type": "object", "description": "Localized description map with ml, ar, en strings (each max 600 chars)." },
+        "arabicTerm": { "type": "string", "maxLength": 120 },
+        "order": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "section", "title", "description", "order", "featured", "createdAt", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Multilingual educational article or Fiqh al-Muamalat guide.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "section": { "type": "string", "enum": ["learn", "fiqh", "models", "guide"] },
+        "arabicTitle": { "type": "string", "maxLength": 200 },
+        "title": { "type": "object", "description": "Localized title map { ml, ar, en } each max 240 chars." },
+        "summary": { "type": "object", "description": "Localized summary map { ml, ar, en } each max 800 chars." },
+        "content": { "type": "object", "description": "Localized rich content map { ml, ar, en } each max 40000 chars." },
+        "quranRefs": { "type": "array", "description": "Bounded up to 15 Quran reference strings." },
+        "hadithRefs": { "type": "array", "description": "Bounded up to 15 Hadith reference strings." },
+        "references": { "type": "array", "description": "Bounded up to 20 bibliography strings." },
+        "author": { "type": "string", "maxLength": 160 },
+        "reviewer": { "type": "string", "maxLength": 160 },
+        "reviewStatus": { "type": "string", "enum": ["educational", "under_review", "scholar_reviewed"] },
+        "featuredImage": { "type": "string", "maxLength": 600 },
+        "readingTime": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "popular": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "categoryId", "section", "title", "summary", "content", "references", "author", "reviewer", "reviewStatus", "featuredImage", "readingTime", "featured", "popular", "published", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Submitted public question awaiting scholarly/educational review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "askerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "language": { "type": "string", "enum": ["ml", "ar", "en"] },
+        "title": { "type": "string", "minLength": 5, "maxLength": 240 },
+        "details": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["pending", "in_review", "answered", "rejected"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "askerName", "categoryId", "language", "title", "details", "status", "isPublic", "createdAt", "updatedAt"]
+    },
+    "Answer": {
+      "title": "Answer",
+      "description": "Educational answer or reviewed guidance linked to a Question.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionTitle": { "type": "object", "description": "Localized question headline { ml, ar, en }." },
+        "answerBody": { "type": "object", "description": "Localized answer body { ml, ar, en }." },
+        "answerType": { "type": "string", "enum": ["educational", "reviewed_fatwa"] },
+        "scholarName": { "type": "string", "maxLength": 160 },
+        "references": { "type": "array", "description": "Bounded up to 15 citations." },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionId", "categoryId", "questionTitle", "answerBody", "answerType", "scholarName", "references", "published", "featured", "createdAt", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Islamic Library resource (book, PDF, research paper).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resourceType": { "type": "string", "enum": ["book", "pdf", "research_paper", "reference_guide"] },
+        "title": { "type": "object", "description": "Localized title { ml, ar, en }." },
+        "description": { "type": "object", "description": "Localized description { ml, ar, en }." },
+        "author": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "language": { "type": "string", "maxLength": 40 },
+        "downloadUrl": { "type": "string", "maxLength": 800 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "pages": { "type": "number" },
+        "recommended": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "categoryId", "resourceType", "title", "description", "author", "language", "downloadUrl", "recommended", "published", "createdAt", "updatedAt"]
+    },
+    "DailyHadith": {
+      "title": "DailyHadith",
+      "description": "Daily authentic Hadith with precise source citation.",
+      "type": "object",
+      "properties": {
+        "arabicText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "translation": { "type": "object", "description": "Localized translation { ml, ar, en }." },
+        "source": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "reflection": { "type": "object", "description": "Localized short reflection { ml, ar, en }." },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["arabicText", "translation", "source", "reflection", "active", "createdAt", "updatedAt"]
+    },
+    "BusinessTip": {
+      "title": "BusinessTip",
+      "description": "Daily Islamic business ethics tip.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "object", "description": "Localized title { ml, ar, en }." },
+        "body": { "type": "object", "description": "Localized tip body { ml, ar, en }." },
+        "category": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "active", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Private user article bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "articleId": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "articleSlug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "articleId", "articleSlug", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global site configuration and editorial metadata.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "maxLength": 120 },
+        "arabicName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "object" },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "editorialNotice": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "arabicName", "tagline", "contactEmail", "editorialNotice", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profiles with owner/admin access only."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role registry checked by security rules."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable categories managed by admins."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Multilingual articles; public reads strictly limited to published documents."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Submitted questions; owner and admins can read, admins review and update."
+    },
+    "/answers/{answerId}": {
+      "schema": { "$ref": "#/entities/Answer" },
+      "description": "Educational answers and reviewed guidance; public reads strictly limited to published documents."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Islamic library resources; public reads strictly limited to published documents."
+    },
+    "/daily_hadith/{hadithId}": {
+      "schema": { "$ref": "#/entities/DailyHadith" },
+      "description": "Daily authentic Hadith entries; active ones publicly readable."
+    },
+    "/business_tips/{tipId}": {
+      "schema": { "$ref": "#/entities/BusinessTip" },
+      "description": "Daily business ethics tips; active ones publicly readable."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Private per-user article bookmarks."
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable site settings writable by admins."
+    }
+  }
+}

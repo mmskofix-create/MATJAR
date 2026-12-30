@@ -1,0 +1,500 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Hardened Primitives
+    // ------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'mmskofix@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isLocalizedMap(val, maxLen) {
+      return val is map
+        && val.keys().hasAll(['ml', 'ar', 'en'])
+        && val.keys().hasOnly(['ml', 'ar', 'en'])
+        && isStr(val.ml, 0, maxLen)
+        && isStr(val.ar, 0, maxLen)
+        && isStr(val.en, 0, maxLen);
+    }
+
+    function isStringList(val, maxItems, maxItemLen) {
+      return val is list
+        && val.size() <= maxItems
+        && (val.size() == 0 || isStr(val[0], 0, maxItemLen));
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (called on BOTH create and update)
+    // ------------------------------------------------------------------
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLang', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'preferredLang', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isStr(data.displayName, 1, 120)
+        && isStr(data.email, 3, 200)
+        && isOptStr(data, 'photoURL', 500)
+        && data.preferredLang in ['ml', 'ar', 'en']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && isValidId(data.uid)
+        && isStr(data.email, 3, 200)
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['slug', 'section', 'title', 'description', 'order', 'featured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'section', 'title', 'description', 'arabicTerm', 'order', 'featured', 'createdAt', 'updatedAt'])
+        && isValidId(data.slug)
+        && data.section in ['learn', 'fiqh', 'models', 'guide', 'library', 'qa']
+        && isLocalizedMap(data.title, 160)
+        && isLocalizedMap(data.description, 600)
+        && isOptStr(data, 'arabicTerm', 120)
+        && data.order is number && data.order >= 0 && data.order <= 9999
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'slug', 'categoryId', 'section', 'title', 'summary', 'content',
+          'references', 'author', 'reviewer', 'reviewStatus',
+          'featuredImage', 'readingTime', 'featured', 'popular', 'published',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'categoryId', 'section', 'arabicTitle', 'title', 'summary', 'content',
+          'quranRefs', 'hadithRefs', 'references', 'author', 'reviewer', 'reviewStatus',
+          'featuredImage', 'readingTime', 'featured', 'popular', 'published',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.slug)
+        && isValidId(data.categoryId)
+        && data.section in ['learn', 'fiqh', 'models', 'guide']
+        && isOptStr(data, 'arabicTitle', 200)
+        && isLocalizedMap(data.title, 240)
+        && isLocalizedMap(data.summary, 800)
+        && isLocalizedMap(data.content, 40000)
+        && (!('quranRefs' in data) || isStringList(data.quranRefs, 15, 300))
+        && (!('hadithRefs' in data) || isStringList(data.hadithRefs, 15, 300))
+        && isStringList(data.references, 20, 400)
+        && isStr(data.author, 0, 160)
+        && isStr(data.reviewer, 0, 160)
+        && data.reviewStatus in ['educational', 'under_review', 'scholar_reviewed']
+        && isStr(data.featuredImage, 0, 600)
+        && data.readingTime is number && data.readingTime >= 1 && data.readingTime <= 180
+        && data.featured is bool
+        && data.popular is bool
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll([
+          'userId', 'askerName', 'categoryId', 'language',
+          'title', 'details', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'askerName', 'categoryId', 'language',
+          'title', 'details', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && isStr(data.askerName, 1, 120)
+        && isValidId(data.categoryId)
+        && data.language in ['ml', 'ar', 'en']
+        && isStr(data.title, 5, 240)
+        && isStr(data.details, 10, 4000)
+        && data.status in ['pending', 'in_review', 'answered', 'rejected']
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnswer(data) {
+      return data.keys().hasAll([
+          'questionId', 'categoryId', 'questionTitle', 'answerBody',
+          'answerType', 'scholarName', 'references', 'published', 'featured',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'questionId', 'categoryId', 'questionTitle', 'answerBody',
+          'answerType', 'scholarName', 'references', 'published', 'featured',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.questionId)
+        && isValidId(data.categoryId)
+        && isLocalizedMap(data.questionTitle, 240)
+        && isLocalizedMap(data.answerBody, 20000)
+        && data.answerType in ['educational', 'reviewed_fatwa']
+        && isStr(data.scholarName, 0, 160)
+        && isStringList(data.references, 15, 400)
+        && data.published is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll([
+          'slug', 'categoryId', 'resourceType', 'title', 'description',
+          'author', 'language', 'downloadUrl', 'recommended', 'published',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'categoryId', 'resourceType', 'title', 'description',
+          'author', 'language', 'downloadUrl', 'coverImage', 'pages',
+          'recommended', 'published', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.slug)
+        && isValidId(data.categoryId)
+        && data.resourceType in ['book', 'pdf', 'research_paper', 'reference_guide']
+        && isLocalizedMap(data.title, 240)
+        && isLocalizedMap(data.description, 1200)
+        && isStr(data.author, 1, 180)
+        && isStr(data.language, 1, 40)
+        && isStr(data.downloadUrl, 0, 800)
+        && isOptStr(data, 'coverImage', 600)
+        && (!('pages' in data) || (data.pages is number && data.pages >= 0 && data.pages <= 10000))
+        && data.recommended is bool
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyHadith(data) {
+      return data.keys().hasAll(['arabicText', 'translation', 'source', 'reflection', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['arabicText', 'translation', 'source', 'reflection', 'active', 'createdAt', 'updatedAt'])
+        && isStr(data.arabicText, 1, 2000)
+        && isLocalizedMap(data.translation, 2000)
+        && isStr(data.source, 1, 240)
+        && isLocalizedMap(data.reflection, 1000)
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusinessTip(data) {
+      return data.keys().hasAll(['title', 'body', 'category', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'body', 'category', 'active', 'createdAt', 'updatedAt'])
+        && isLocalizedMap(data.title, 200)
+        && isLocalizedMap(data.body, 1500)
+        && isStr(data.category, 1, 80)
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['userId', 'articleId', 'articleSlug', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'articleId', 'articleSlug', 'createdAt'])
+        && isValidId(data.userId)
+        && isValidId(data.articleId)
+        && isValidId(data.articleSlug)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['siteName', 'arabicName', 'tagline', 'contactEmail', 'editorialNotice', 'updatedAt'])
+        && data.keys().hasOnly(['siteName', 'arabicName', 'tagline', 'contactEmail', 'editorialNotice', 'updatedAt'])
+        && isStr(data.siteName, 1, 120)
+        && isStr(data.arabicName, 1, 120)
+        && isLocalizedMap(data.tagline, 200)
+        && isStr(data.contactEmail, 0, 200)
+        && isLocalizedMap(data.editorialNotice, 1000)
+        && data.updatedAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Users (PII isolated to owner or admin)
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isSignedIn() && request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerified()
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'updatedAt']))
+          || (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'preferredLang', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Admins registry
+    // ------------------------------------------------------------------
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminRole(incoming())
+        && incoming().uid == adminUid
+        && incoming().grantedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Categories (public read, admin write)
+    // ------------------------------------------------------------------
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCategory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'section', 'title', 'description', 'arabicTerm', 'order', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Articles (public reads strictly limited to published == true)
+    // ------------------------------------------------------------------
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(articleId)
+        && isAdmin()
+        && isValidArticle(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(articleId)
+        && isAdmin()
+        && isValidArticle(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'categoryId', 'section', 'arabicTitle', 'title', 'summary', 'content',
+          'quranRefs', 'hadithRefs', 'references', 'author', 'reviewer', 'reviewStatus',
+          'featuredImage', 'readingTime', 'featured', 'popular', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Questions (verified user submit, owner/admin read, admin review)
+    // ------------------------------------------------------------------
+    match /questions/{questionId} {
+      allow get: if isValidId(questionId) && (
+        existing().isPublic == true
+        || (isSignedIn() && existing().userId == request.auth.uid)
+        || isAdmin()
+      );
+      allow list: if existing().isPublic == true
+        || (isSignedIn() && existing().userId == request.auth.uid)
+        || isAdmin();
+      allow create: if isValidId(questionId)
+        && isVerified()
+        && isValidQuestion(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().isPublic == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(questionId)
+        && isAdmin()
+        && isValidQuestion(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryId', 'language', 'title', 'details', 'status', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isValidId(questionId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Answers (public read strictly limited to published == true)
+    // ------------------------------------------------------------------
+    match /answers/{answerId} {
+      allow get: if isValidId(answerId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(answerId)
+        && isAdmin()
+        && isValidAnswer(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(answerId)
+        && isAdmin()
+        && isValidAnswer(incoming())
+        && incoming().questionId == existing().questionId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryId', 'questionTitle', 'answerBody', 'answerType',
+          'scholarName', 'references', 'published', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isValidId(answerId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Islamic Library Books / PDFs (public read only published == true)
+    // ------------------------------------------------------------------
+    match /books/{bookId} {
+      allow get: if isValidId(bookId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(bookId)
+        && isAdmin()
+        && isValidBook(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(bookId)
+        && isAdmin()
+        && isValidBook(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'categoryId', 'resourceType', 'title', 'description',
+          'author', 'language', 'downloadUrl', 'coverImage', 'pages',
+          'recommended', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(bookId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Daily Hadith (public read active, admin write)
+    // ------------------------------------------------------------------
+    match /daily_hadith/{hadithId} {
+      allow get: if isValidId(hadithId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(hadithId)
+        && isAdmin()
+        && isValidDailyHadith(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(hadithId)
+        && isAdmin()
+        && isValidDailyHadith(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'arabicText', 'translation', 'source', 'reflection', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(hadithId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Daily Business Tips (public read active, admin write)
+    // ------------------------------------------------------------------
+    match /business_tips/{tipId} {
+      allow get: if isValidId(tipId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(tipId)
+        && isAdmin()
+        && isValidBusinessTip(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(tipId)
+        && isAdmin()
+        && isValidBusinessTip(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'body', 'category', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(tipId) && isAdmin();
+    }
+
+    // ------------------------------------------------------------------
+    // Bookmarks (strictly private per user)
+    // ------------------------------------------------------------------
+    match /bookmarks/{bookmarkId} {
+      allow get: if isValidId(bookmarkId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isValidId(bookmarkId)
+        && isVerified()
+        && isValidBookmark(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(bookmarkId) && isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------------
+    // Site Settings (public read, admin write)
+    // ------------------------------------------------------------------
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteName', 'arabicName', 'tagline', 'contactEmail', 'editorialNotice', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

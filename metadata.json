@@ -1,0 +1,6 @@
+{
+  "name": "MATJAR — مَتْجَر",
+  "description": "Multilingual Islamic business knowledge and Fiqh al-Muamalat education platform in Malayalam, Arabic, and English. Learn Business. Trade Ethically.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
