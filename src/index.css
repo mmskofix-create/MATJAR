@@ -239,3 +239,24 @@ html[lang="ml"] .article-prose {
     scroll-behavior: auto !important;
   }
 }
+
+/* Clean print layout for PAFMS financial statements */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+}

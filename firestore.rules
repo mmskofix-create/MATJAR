@@ -63,8 +63,38 @@ service cloud.firestore {
         && (val.size() == 0 || isStr(val[0], 0, maxItemLen));
     }
 
+    // PAFMS Master Gate Helpers (parent business isolation & RBAC)
+    function businessDoc(businessId) {
+      return get(/databases/$(database)/documents/pafms_businesses/$(businessId));
+    }
+
+    function isBusinessOwner(businessId) {
+      return isVerified() && (
+        businessDoc(businessId).data.ownerUid == request.auth.uid || isAdmin()
+      );
+    }
+
+    function isBusinessMember(businessId) {
+      return isVerified() && (
+        businessDoc(businessId).data.ownerUid == request.auth.uid
+        || exists(/databases/$(database)/documents/pafms_businesses/$(businessId)/members/$(request.auth.uid))
+        || isAdmin()
+      );
+    }
+
+    function isBusinessEditor(businessId) {
+      return isVerified() && (
+        businessDoc(businessId).data.ownerUid == request.auth.uid
+        || (
+          exists(/databases/$(database)/documents/pafms_businesses/$(businessId)/members/$(request.auth.uid))
+          && get(/databases/$(database)/documents/pafms_businesses/$(businessId)/members/$(request.auth.uid)).data.role in ['owner', 'accountant']
+        )
+        || isAdmin()
+      );
+    }
+
     // ------------------------------------------------------------------
-    // Entity Validation Blueprints (called on BOTH create and update)
+    // Entity Validation Blueprints
     // ------------------------------------------------------------------
     function isValidUser(data) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLang', 'createdAt', 'updatedAt'])
@@ -250,8 +280,181 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    // PAFMS Validation Blueprints
+    function isValidPafmsBusiness(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'name', 'partnershipType', 'currency', 'startDate',
+          'financialYearStart', 'profitRule', 'lossRule', 'allowNegativeCash',
+          'active', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'name', 'registrationNo', 'partnershipType', 'currency',
+          'startDate', 'financialYearStart', 'profitRule', 'lossRule',
+          'lockedThroughDate', 'allowNegativeCash', 'active', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && isStr(data.name, 1, 160)
+        && isOptStr(data, 'registrationNo', 80)
+        && data.partnershipType in ['musharakah', 'mudarabah', 'general']
+        && data.currency in ['INR', 'AED', 'SAR', 'USD', 'EUR', 'GBP', 'QAR', 'KWD', 'OMR']
+        && isStr(data.startDate, 8, 20)
+        && isStr(data.financialYearStart, 8, 20)
+        && data.profitRule in ['capital_ratio', 'equal', 'custom_ratio']
+        && data.lossRule in ['capital_ratio', 'equal', 'custom_ratio']
+        && isOptStr(data, 'lockedThroughDate', 20)
+        && data.allowNegativeCash is bool
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPafmsMember(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'partnerId', 'createdAt'])
+        && isValidId(data.uid)
+        && isStr(data.email, 0, 200)
+        && isStr(data.displayName, 1, 120)
+        && data.role in ['owner', 'accountant', 'partner']
+        && isOptStr(data, 'partnerId', 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPafmsPartner(data) {
+      return data.keys().hasAll([
+          'name', 'partnerRole', 'capitalSharePct', 'profitRatioPct',
+          'lossRatioPct', 'openingCapital', 'joinedDate', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'partnerRole', 'capitalSharePct',
+          'profitRatioPct', 'lossRatioPct', 'openingCapital', 'joinedDate',
+          'status', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.name, 1, 160)
+        && isOptStr(data, 'email', 200)
+        && isOptStr(data, 'phone', 40)
+        && data.partnerRole in ['active_partner', 'capital_provider', 'mudarib']
+        && data.capitalSharePct is number && data.capitalSharePct >= 0 && data.capitalSharePct <= 100
+        && data.profitRatioPct is number && data.profitRatioPct >= 0 && data.profitRatioPct <= 100
+        && data.lossRatioPct is number && data.lossRatioPct >= 0 && data.lossRatioPct <= 100
+        && data.openingCapital is number && data.openingCapital >= 0 && data.openingCapital <= 100000000000
+        && isStr(data.joinedDate, 8, 20)
+        && data.status in ['active', 'inactive']
+        && isOptStr(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPafmsAccount(data) {
+      return data.keys().hasAll([
+          'code', 'name', 'type', 'subType', 'normalBalance',
+          'openingBalance', 'isSystem', 'active', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'name', 'type', 'subType', 'normalBalance', 'partnerId',
+          'openingBalance', 'isSystem', 'active', 'createdAt'
+        ])
+        && isStr(data.code, 1, 24)
+        && isStr(data.name, 1, 160)
+        && data.type in ['asset', 'liability', 'equity', 'income', 'expense']
+        && data.subType in [
+          'cash', 'bank', 'receivable', 'payable', 'partner_capital',
+          'partner_current', 'partner_loan', 'retained_earnings', 'operating', 'other'
+        ]
+        && data.normalBalance in ['debit', 'credit']
+        && isOptStr(data, 'partnerId', 128)
+        && data.openingBalance is number
+        && data.isSystem is bool
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPafmsJournalEntry(data) {
+      return data.keys().hasAll([
+          'entryNumber', 'date', 'periodKey', 'type', 'description',
+          'status', 'lines', 'totalDebit', 'totalCredit',
+          'createdByUid', 'createdByEmail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'entryNumber', 'date', 'periodKey', 'type', 'description', 'reference',
+          'paymentMethod', 'category', 'partnerId', 'receiptNote', 'receiptUrl',
+          'status', 'reversesEntryId', 'lines', 'totalDebit', 'totalCredit',
+          'createdByUid', 'createdByEmail', 'createdAt'
+        ])
+        && isStr(data.entryNumber, 1, 40)
+        && isStr(data.date, 8, 20)
+        && isStr(data.periodKey, 4, 20)
+        && data.type in [
+          'capital', 'income', 'expense', 'withdrawal', 'partner_loan',
+          'loan_repayment', 'profit_allocation', 'loss_allocation',
+          'settlement', 'transfer', 'opening', 'manual'
+        ]
+        && isStr(data.description, 1, 500)
+        && isOptStr(data, 'reference', 120)
+        && isOptStr(data, 'paymentMethod', 40)
+        && isOptStr(data, 'category', 80)
+        && isOptStr(data, 'partnerId', 128)
+        && isOptStr(data, 'receiptNote', 300)
+        && isOptStr(data, 'receiptUrl', 600)
+        && data.status in ['posted', 'reversed']
+        && isOptStr(data, 'reversesEntryId', 128)
+        && data.lines is list && data.lines.size() >= 2 && data.lines.size() <= 20
+        && data.lines[0] is map
+        && data.totalDebit is number && data.totalDebit > 0
+        && data.totalCredit is number && data.totalCredit > 0
+        && data.totalDebit == data.totalCredit
+        && isValidId(data.createdByUid)
+        && isStr(data.createdByEmail, 0, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPafmsDistribution(data) {
+      return data.keys().hasAll([
+          'periodKey', 'fromDate', 'toDate', 'kind', 'netAmount',
+          'distributedAmount', 'retainedAmount', 'method', 'allocations',
+          'journalEntryId', 'createdByUid', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'periodKey', 'fromDate', 'toDate', 'kind', 'netAmount',
+          'distributedAmount', 'retainedAmount', 'method', 'allocations',
+          'journalEntryId', 'createdByUid', 'createdAt'
+        ])
+        && isStr(data.periodKey, 1, 40)
+        && isStr(data.fromDate, 8, 20)
+        && isStr(data.toDate, 8, 20)
+        && data.kind in ['profit', 'loss']
+        && data.netAmount is number && data.netAmount >= 0
+        && data.distributedAmount is number && data.distributedAmount >= 0
+        && data.retainedAmount is number && data.retainedAmount >= 0
+        && data.method in ['capital_ratio', 'equal', 'custom_ratio']
+        && data.allocations is list && data.allocations.size() >= 1 && data.allocations.size() <= 25
+        && data.allocations[0] is map
+        && isStr(data.journalEntryId, 1, 128)
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPafmsAuditLog(data) {
+      return data.keys().hasAll([
+          'action', 'entityType', 'entityId', 'summary',
+          'actorUid', 'actorEmail', 'actorRole', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'action', 'entityType', 'entityId', 'summary',
+          'actorUid', 'actorEmail', 'actorRole', 'createdAt'
+        ])
+        && isStr(data.action, 1, 80)
+        && isStr(data.entityType, 1, 60)
+        && isStr(data.entityId, 0, 128)
+        && isStr(data.summary, 1, 500)
+        && isValidId(data.actorUid)
+        && isStr(data.actorEmail, 0, 200)
+        && isStr(data.actorRole, 1, 40)
+        && data.createdAt is timestamp;
+    }
+
     // ------------------------------------------------------------------
-    // Users (PII isolated to owner or admin)
+    // Existing MATJAR Educational Collections
     // ------------------------------------------------------------------
     match /users/{userId} {
       allow get: if isValidId(userId) && (isSignedIn() && request.auth.uid == userId || isAdmin());
@@ -277,9 +480,6 @@ service cloud.firestore {
       allow delete: if isValidId(userId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Admins registry
-    // ------------------------------------------------------------------
     match /admins/{adminUid} {
       allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
       allow list: if isAdmin();
@@ -292,9 +492,6 @@ service cloud.firestore {
       allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Categories (public read, admin write)
-    // ------------------------------------------------------------------
     match /categories/{categoryId} {
       allow get: if isValidId(categoryId);
       allow list: if true;
@@ -314,9 +511,6 @@ service cloud.firestore {
       allow delete: if isValidId(categoryId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Articles (public reads strictly limited to published == true)
-    // ------------------------------------------------------------------
     match /articles/{articleId} {
       allow get: if isValidId(articleId) && (existing().published == true || isAdmin());
       allow list: if existing().published == true || isAdmin();
@@ -338,9 +532,6 @@ service cloud.firestore {
       allow delete: if isValidId(articleId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Questions (verified user submit, owner/admin read, admin review)
-    // ------------------------------------------------------------------
     match /questions/{questionId} {
       allow get: if isValidId(questionId) && (
         existing().isPublic == true
@@ -370,9 +561,6 @@ service cloud.firestore {
       allow delete: if isValidId(questionId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Answers (public read strictly limited to published == true)
-    // ------------------------------------------------------------------
     match /answers/{answerId} {
       allow get: if isValidId(answerId) && (existing().published == true || isAdmin());
       allow list: if existing().published == true || isAdmin();
@@ -394,9 +582,6 @@ service cloud.firestore {
       allow delete: if isValidId(answerId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Islamic Library Books / PDFs (public read only published == true)
-    // ------------------------------------------------------------------
     match /books/{bookId} {
       allow get: if isValidId(bookId) && (existing().published == true || isAdmin());
       allow list: if existing().published == true || isAdmin();
@@ -418,9 +603,6 @@ service cloud.firestore {
       allow delete: if isValidId(bookId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Daily Hadith (public read active, admin write)
-    // ------------------------------------------------------------------
     match /daily_hadith/{hadithId} {
       allow get: if isValidId(hadithId) && (existing().active == true || isAdmin());
       allow list: if existing().active == true || isAdmin();
@@ -440,9 +622,6 @@ service cloud.firestore {
       allow delete: if isValidId(hadithId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Daily Business Tips (public read active, admin write)
-    // ------------------------------------------------------------------
     match /business_tips/{tipId} {
       allow get: if isValidId(tipId) && (existing().active == true || isAdmin());
       allow list: if existing().active == true || isAdmin();
@@ -462,9 +641,6 @@ service cloud.firestore {
       allow delete: if isValidId(tipId) && isAdmin();
     }
 
-    // ------------------------------------------------------------------
-    // Bookmarks (strictly private per user)
-    // ------------------------------------------------------------------
     match /bookmarks/{bookmarkId} {
       allow get: if isValidId(bookmarkId) && isSignedIn() && existing().userId == request.auth.uid;
       allow list: if isSignedIn() && existing().userId == request.auth.uid;
@@ -477,9 +653,6 @@ service cloud.firestore {
       allow delete: if isValidId(bookmarkId) && isSignedIn() && existing().userId == request.auth.uid;
     }
 
-    // ------------------------------------------------------------------
-    // Site Settings (public read, admin write)
-    // ------------------------------------------------------------------
     match /site_settings/{settingId} {
       allow get: if isValidId(settingId);
       allow list: if false;
@@ -495,6 +668,141 @@ service cloud.firestore {
           'siteName', 'arabicName', 'tagline', 'contactEmail', 'editorialNotice', 'updatedAt'
         ]);
       allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // PAFMS Partnership Accounting Collections (Strictly Business-Isolated)
+    // ------------------------------------------------------------------
+    match /pafms_businesses/{businessId} {
+      allow get: if isValidId(businessId) && isVerified() && (
+        existing().ownerUid == request.auth.uid
+        || exists(/databases/$(database)/documents/pafms_businesses/$(businessId)/members/$(request.auth.uid))
+        || isAdmin()
+      );
+      allow list: if isVerified() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(businessId)
+        && isVerified()
+        && isValidPafmsBusiness(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(businessId)
+        && isVerified()
+        && isValidPafmsBusiness(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().ownerUid == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'registrationNo', 'partnershipType', 'currency', 'startDate',
+          'financialYearStart', 'profitRule', 'lossRule', 'lockedThroughDate',
+          'allowNegativeCash', 'active', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if isValidId(businessId) && isValidId(memberUid) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(memberUid)
+          && isBusinessOwner(businessId)
+          && isValidPafmsMember(incoming())
+          && incoming().uid == memberUid
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(businessId) && isValidId(memberUid)
+          && isBusinessOwner(businessId)
+          && isValidPafmsMember(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'partnerId', 'displayName']);
+        allow delete: if isValidId(businessId) && isValidId(memberUid)
+          && isBusinessOwner(businessId)
+          && memberUid != businessDoc(businessId).data.ownerUid;
+      }
+
+      match /partners/{partnerId} {
+        allow get: if isValidId(businessId) && isValidId(partnerId) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(partnerId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsPartner(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(businessId) && isValidId(partnerId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsPartner(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'email', 'phone', 'partnerRole', 'capitalSharePct',
+            'profitRatioPct', 'lossRatioPct', 'openingCapital', 'joinedDate',
+            'status', 'notes', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /accounts/{accountId} {
+        allow get: if isValidId(businessId) && isValidId(accountId) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(accountId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsAccount(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(businessId) && isValidId(accountId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsAccount(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'subType', 'openingBalance', 'active'
+          ]);
+        allow delete: if false;
+      }
+
+      // Immutable Double-Entry Journal: NO permanent deletes allowed!
+      match /journal_entries/{entryId} {
+        allow get: if isValidId(businessId) && isValidId(entryId) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(entryId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsJournalEntry(incoming())
+          && incoming().createdByUid == request.auth.uid
+          && incoming().status == 'posted'
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(businessId) && isValidId(entryId)
+          && isBusinessEditor(businessId)
+          && isValidPafmsJournalEntry(incoming())
+          && existing().status == 'posted'
+          && incoming().status == 'reversed'
+          && incoming().totalDebit == existing().totalDebit
+          && incoming().totalCredit == existing().totalCredit
+          && incoming().createdByUid == existing().createdByUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+        allow delete: if false;
+      }
+
+      match /distributions/{distId} {
+        allow get: if isValidId(businessId) && isValidId(distId) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(distId)
+          && isBusinessOwner(businessId)
+          && isValidPafmsDistribution(incoming())
+          && incoming().createdByUid == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isValidId(businessId) && isValidId(logId) && isBusinessMember(businessId);
+        allow list: if isBusinessMember(businessId);
+        allow create: if isValidId(businessId) && isValidId(logId)
+          && isBusinessMember(businessId)
+          && isValidPafmsAuditLog(incoming())
+          && incoming().actorUid == request.auth.uid
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
     }
   }
 }

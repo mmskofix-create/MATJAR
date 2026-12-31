@@ -33,8 +33,8 @@
       "properties": {
         "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "section": { "type": "string", "enum": ["learn", "fiqh", "models", "guide", "library", "qa"] },
-        "title": { "type": "object", "description": "Localized title map with ml, ar, en strings (each max 160 chars)." },
-        "description": { "type": "object", "description": "Localized description map with ml, ar, en strings (each max 600 chars)." },
+        "title": { "type": "object" },
+        "description": { "type": "object" },
         "arabicTerm": { "type": "string", "maxLength": 120 },
         "order": { "type": "number" },
         "featured": { "type": "boolean" },
@@ -52,12 +52,12 @@
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "section": { "type": "string", "enum": ["learn", "fiqh", "models", "guide"] },
         "arabicTitle": { "type": "string", "maxLength": 200 },
-        "title": { "type": "object", "description": "Localized title map { ml, ar, en } each max 240 chars." },
-        "summary": { "type": "object", "description": "Localized summary map { ml, ar, en } each max 800 chars." },
-        "content": { "type": "object", "description": "Localized rich content map { ml, ar, en } each max 40000 chars." },
-        "quranRefs": { "type": "array", "description": "Bounded up to 15 Quran reference strings." },
-        "hadithRefs": { "type": "array", "description": "Bounded up to 15 Hadith reference strings." },
-        "references": { "type": "array", "description": "Bounded up to 20 bibliography strings." },
+        "title": { "type": "object" },
+        "summary": { "type": "object" },
+        "content": { "type": "object" },
+        "quranRefs": { "type": "array" },
+        "hadithRefs": { "type": "array" },
+        "references": { "type": "array" },
         "author": { "type": "string", "maxLength": 160 },
         "reviewer": { "type": "string", "maxLength": 160 },
         "reviewStatus": { "type": "string", "enum": ["educational", "under_review", "scholar_reviewed"] },
@@ -73,7 +73,7 @@
     },
     "Question": {
       "title": "Question",
-      "description": "Submitted public question awaiting scholarly/educational review.",
+      "description": "Submitted public question awaiting review.",
       "type": "object",
       "properties": {
         "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -91,16 +91,16 @@
     },
     "Answer": {
       "title": "Answer",
-      "description": "Educational answer or reviewed guidance linked to a Question.",
+      "description": "Educational answer or reviewed fatwa linked to a Question.",
       "type": "object",
       "properties": {
         "questionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "questionTitle": { "type": "object", "description": "Localized question headline { ml, ar, en }." },
-        "answerBody": { "type": "object", "description": "Localized answer body { ml, ar, en }." },
+        "questionTitle": { "type": "object" },
+        "answerBody": { "type": "object" },
         "answerType": { "type": "string", "enum": ["educational", "reviewed_fatwa"] },
         "scholarName": { "type": "string", "maxLength": 160 },
-        "references": { "type": "array", "description": "Bounded up to 15 citations." },
+        "references": { "type": "array" },
         "published": { "type": "boolean" },
         "featured": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -110,14 +110,14 @@
     },
     "Book": {
       "title": "Book",
-      "description": "Islamic Library resource (book, PDF, research paper).",
+      "description": "Islamic Library resource.",
       "type": "object",
       "properties": {
         "slug": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "resourceType": { "type": "string", "enum": ["book", "pdf", "research_paper", "reference_guide"] },
-        "title": { "type": "object", "description": "Localized title { ml, ar, en }." },
-        "description": { "type": "object", "description": "Localized description { ml, ar, en }." },
+        "title": { "type": "object" },
+        "description": { "type": "object" },
         "author": { "type": "string", "minLength": 1, "maxLength": 180 },
         "language": { "type": "string", "maxLength": 40 },
         "downloadUrl": { "type": "string", "maxLength": 800 },
@@ -132,13 +132,13 @@
     },
     "DailyHadith": {
       "title": "DailyHadith",
-      "description": "Daily authentic Hadith with precise source citation.",
+      "description": "Daily authentic Hadith.",
       "type": "object",
       "properties": {
         "arabicText": { "type": "string", "minLength": 1, "maxLength": 2000 },
-        "translation": { "type": "object", "description": "Localized translation { ml, ar, en }." },
+        "translation": { "type": "object" },
         "source": { "type": "string", "minLength": 1, "maxLength": 240 },
-        "reflection": { "type": "object", "description": "Localized short reflection { ml, ar, en }." },
+        "reflection": { "type": "object" },
         "active": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -147,11 +147,11 @@
     },
     "BusinessTip": {
       "title": "BusinessTip",
-      "description": "Daily Islamic business ethics tip.",
+      "description": "Daily business ethics tip.",
       "type": "object",
       "properties": {
-        "title": { "type": "object", "description": "Localized title { ml, ar, en }." },
-        "body": { "type": "object", "description": "Localized tip body { ml, ar, en }." },
+        "title": { "type": "object" },
+        "body": { "type": "object" },
         "category": { "type": "string", "maxLength": 80 },
         "active": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -173,7 +173,7 @@
     },
     "SiteSettings": {
       "title": "SiteSettings",
-      "description": "Global site configuration and editorial metadata.",
+      "description": "Global site configuration.",
       "type": "object",
       "properties": {
         "siteName": { "type": "string", "maxLength": 120 },
@@ -184,52 +184,164 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["siteName", "arabicName", "tagline", "contactEmail", "editorialNotice", "updatedAt"]
+    },
+    "PafmsBusiness": {
+      "title": "PafmsBusiness",
+      "description": "Isolated partnership business workspace.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "registrationNo": { "type": "string", "maxLength": 80 },
+        "partnershipType": { "type": "string", "enum": ["musharakah", "mudarabah", "general"] },
+        "currency": { "type": "string", "enum": ["INR", "AED", "SAR", "USD", "EUR", "GBP", "QAR", "KWD", "OMR"] },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "financialYearStart": { "type": "string", "maxLength": 20 },
+        "profitRule": { "type": "string", "enum": ["capital_ratio", "equal", "custom_ratio"] },
+        "lossRule": { "type": "string", "enum": ["capital_ratio", "equal", "custom_ratio"] },
+        "lockedThroughDate": { "type": "string", "maxLength": 20 },
+        "allowNegativeCash": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "partnershipType", "currency", "startDate", "financialYearStart", "profitRule", "lossRule", "allowNegativeCash", "active", "createdAt", "updatedAt"]
+    },
+    "PafmsMember": {
+      "title": "PafmsMember",
+      "description": "Role-based member access inside a business.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "accountant", "partner"] },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "PafmsPartner": {
+      "title": "PafmsPartner",
+      "description": "Partner profile and profit/loss agreement details.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "partnerRole": { "type": "string", "enum": ["active_partner", "capital_provider", "mudarib"] },
+        "capitalSharePct": { "type": "number" },
+        "profitRatioPct": { "type": "number" },
+        "lossRatioPct": { "type": "number" },
+        "openingCapital": { "type": "number" },
+        "joinedDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "partnerRole", "capitalSharePct", "profitRatioPct", "lossRatioPct", "openingCapital", "joinedDate", "status", "createdAt", "updatedAt"]
+    },
+    "PafmsAccount": {
+      "title": "PafmsAccount",
+      "description": "Chart of Accounts ledger definition.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "type": { "type": "string", "enum": ["asset", "liability", "equity", "income", "expense"] },
+        "subType": { "type": "string", "enum": ["cash", "bank", "receivable", "payable", "partner_capital", "partner_current", "partner_loan", "retained_earnings", "operating", "other"] },
+        "normalBalance": { "type": "string", "enum": ["debit", "credit"] },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "openingBalance": { "type": "number" },
+        "isSystem": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "type", "subType", "normalBalance", "openingBalance", "isSystem", "active", "createdAt"]
+    },
+    "PafmsJournalEntry": {
+      "title": "PafmsJournalEntry",
+      "description": "Immutable double-entry accounting journal voucher.",
+      "type": "object",
+      "properties": {
+        "entryNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "periodKey": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "type": { "type": "string", "enum": ["capital", "income", "expense", "withdrawal", "partner_loan", "loan_repayment", "profit_allocation", "loss_allocation", "settlement", "transfer", "opening", "manual"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "reference": { "type": "string", "maxLength": 120 },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 80 },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "receiptNote": { "type": "string", "maxLength": 300 },
+        "receiptUrl": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["posted", "reversed"] },
+        "reversesEntryId": { "type": "string", "maxLength": 128 },
+        "lines": { "type": "array" },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByEmail": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryNumber", "date", "periodKey", "type", "description", "status", "lines", "totalDebit", "totalCredit", "createdByUid", "createdByEmail", "createdAt"]
+    },
+    "PafmsDistribution": {
+      "title": "PafmsDistribution",
+      "description": "Recorded profit or loss distribution to prevent duplicate allocations.",
+      "type": "object",
+      "properties": {
+        "periodKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "fromDate": { "type": "string", "maxLength": 20 },
+        "toDate": { "type": "string", "maxLength": 20 },
+        "kind": { "type": "string", "enum": ["profit", "loss"] },
+        "netAmount": { "type": "number" },
+        "distributedAmount": { "type": "number" },
+        "retainedAmount": { "type": "number" },
+        "method": { "type": "string", "enum": ["capital_ratio", "equal", "custom_ratio"] },
+        "allocations": { "type": "array" },
+        "journalEntryId": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["periodKey", "fromDate", "toDate", "kind", "netAmount", "distributedAmount", "retainedAmount", "method", "allocations", "journalEntryId", "createdByUid", "createdAt"]
+    },
+    "PafmsAuditLog": {
+      "title": "PafmsAuditLog",
+      "description": "Immutable accounting audit trail entry.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "summary", "actorUid", "actorEmail", "actorRole", "createdAt"]
     }
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/User" },
-      "description": "Private user profiles with owner/admin access only."
-    },
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminRole" },
-      "description": "Trusted admin role registry checked by security rules."
-    },
-    "/categories/{categoryId}": {
-      "schema": { "$ref": "#/entities/Category" },
-      "description": "Publicly readable categories managed by admins."
-    },
-    "/articles/{articleId}": {
-      "schema": { "$ref": "#/entities/Article" },
-      "description": "Multilingual articles; public reads strictly limited to published documents."
-    },
-    "/questions/{questionId}": {
-      "schema": { "$ref": "#/entities/Question" },
-      "description": "Submitted questions; owner and admins can read, admins review and update."
-    },
-    "/answers/{answerId}": {
-      "schema": { "$ref": "#/entities/Answer" },
-      "description": "Educational answers and reviewed guidance; public reads strictly limited to published documents."
-    },
-    "/books/{bookId}": {
-      "schema": { "$ref": "#/entities/Book" },
-      "description": "Islamic library resources; public reads strictly limited to published documents."
-    },
-    "/daily_hadith/{hadithId}": {
-      "schema": { "$ref": "#/entities/DailyHadith" },
-      "description": "Daily authentic Hadith entries; active ones publicly readable."
-    },
-    "/business_tips/{tipId}": {
-      "schema": { "$ref": "#/entities/BusinessTip" },
-      "description": "Daily business ethics tips; active ones publicly readable."
-    },
-    "/bookmarks/{bookmarkId}": {
-      "schema": { "$ref": "#/entities/Bookmark" },
-      "description": "Private per-user article bookmarks."
-    },
-    "/site_settings/{settingId}": {
-      "schema": { "$ref": "#/entities/SiteSettings" },
-      "description": "Publicly readable site settings writable by admins."
-    }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Private user profiles." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Admin role registry." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Public categories." },
+    "/articles/{articleId}": { "schema": { "$ref": "#/entities/Article" }, "description": "Multilingual articles." },
+    "/questions/{questionId}": { "schema": { "$ref": "#/entities/Question" }, "description": "Submitted questions." },
+    "/answers/{answerId}": { "schema": { "$ref": "#/entities/Answer" }, "description": "Published Q&A answers." },
+    "/books/{bookId}": { "schema": { "$ref": "#/entities/Book" }, "description": "Library documents." },
+    "/daily_hadith/{hadithId}": { "schema": { "$ref": "#/entities/DailyHadith" }, "description": "Daily Hadith." },
+    "/business_tips/{tipId}": { "schema": { "$ref": "#/entities/BusinessTip" }, "description": "Daily business tips." },
+    "/bookmarks/{bookmarkId}": { "schema": { "$ref": "#/entities/Bookmark" }, "description": "User bookmarks." },
+    "/site_settings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Site settings." },
+    "/pafms_businesses/{businessId}": { "schema": { "$ref": "#/entities/PafmsBusiness" }, "description": "Partnership accounting businesses isolated per owner/member." },
+    "/pafms_businesses/{businessId}/members/{memberUid}": { "schema": { "$ref": "#/entities/PafmsMember" }, "description": "Role-based members per business." },
+    "/pafms_businesses/{businessId}/partners/{partnerId}": { "schema": { "$ref": "#/entities/PafmsPartner" }, "description": "Business partners and ratios." },
+    "/pafms_businesses/{businessId}/accounts/{accountId}": { "schema": { "$ref": "#/entities/PafmsAccount" }, "description": "Business Chart of Accounts." },
+    "/pafms_businesses/{businessId}/journal_entries/{entryId}": { "schema": { "$ref": "#/entities/PafmsJournalEntry" }, "description": "Immutable double-entry journal vouchers." },
+    "/pafms_businesses/{businessId}/distributions/{distId}": { "schema": { "$ref": "#/entities/PafmsDistribution" }, "description": "Recorded profit/loss allocations." },
+    "/pafms_businesses/{businessId}/audit_logs/{logId}": { "schema": { "$ref": "#/entities/PafmsAuditLog" }, "description": "Immutable audit trail." }
   }
 }

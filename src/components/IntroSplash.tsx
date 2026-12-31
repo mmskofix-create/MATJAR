@@ -1,8 +1,11 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export function IntroSplash() {
   const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (!visible) return;
@@ -16,6 +19,10 @@ export function IntroSplash() {
   const enterSite = () => {
     if (leaving) return;
     setLeaving(true);
+    // Navigate to the 4-section MATJAR hub when entering from the root URL
+    if (pathname === '/') {
+      navigate('/portal', { replace: true });
+    }
     window.setTimeout(() => {
       setVisible(false);
     }, 500);

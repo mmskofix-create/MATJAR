@@ -1,0 +1,286 @@
+import { buildDefaultChartOfAccounts, buildPartnerAccounts } from './accountingEngine';
+import type {
+  PafmsAccount,
+  PafmsAuditLog,
+  PafmsBusiness,
+  PafmsDistribution,
+  PafmsJournalEntry,
+  PafmsPartner,
+} from './types';
+
+export function buildSampleWorkspace(ownerUid = 'demo-user', ownerEmail = 'demo@matjar.local'): {
+  business: PafmsBusiness;
+  partners: PafmsPartner[];
+  accounts: PafmsAccount[];
+  entries: PafmsJournalEntry[];
+  distributions: PafmsDistribution[];
+  auditLogs: PafmsAuditLog[];
+} {
+  const businessId = 'biz-al-barakah-demo';
+  const currentYear = new Date().getFullYear();
+
+  const business: PafmsBusiness = {
+    id: businessId,
+    ownerUid,
+    name: 'Al-Barakah Trading Co.',
+    registrationNo: 'LLP-2026-0419',
+    partnershipType: 'musharakah',
+    currency: 'INR',
+    startDate: `${currentYear}-01-01`,
+    financialYearStart: `${currentYear}-01-01`,
+    profitRule: 'custom_ratio',
+    lossRule: 'capital_ratio',
+    allowNegativeCash: false,
+    active: true,
+  };
+
+  const partners: PafmsPartner[] = [
+    {
+      id: 'p-rana',
+      name: 'Rana',
+      email: 'rana@albarakah.example',
+      phone: '+91 98470 00101',
+      partnerRole: 'active_partner',
+      capitalSharePct: 50,
+      profitRatioPct: 50,
+      lossRatioPct: 50,
+      openingCapital: 500000,
+      joinedDate: `${currentYear}-01-01`,
+      status: 'active',
+      notes: 'Managing partner — Operations & Strategy',
+    },
+    {
+      id: 'p-thasli',
+      name: 'Thasli',
+      email: 'thasli@albarakah.example',
+      phone: '+91 98470 00102',
+      partnerRole: 'active_partner',
+      capitalSharePct: 30,
+      profitRatioPct: 35,
+      lossRatioPct: 30,
+      openingCapital: 300000,
+      joinedDate: `${currentYear}-01-01`,
+      status: 'active',
+      notes: 'Active partner — Finance & Accounts',
+    },
+    {
+      id: 'p-faisal',
+      name: 'Faisal',
+      email: 'faisal@albarakah.example',
+      phone: '+91 98470 00103',
+      partnerRole: 'capital_provider',
+      capitalSharePct: 20,
+      profitRatioPct: 15,
+      lossRatioPct: 20,
+      openingCapital: 200000,
+      joinedDate: `${currentYear}-01-01`,
+      status: 'active',
+      notes: 'Silent capital partner (Musharakah)',
+    },
+  ];
+
+  const baseAccounts: PafmsAccount[] = buildDefaultChartOfAccounts().map((a) => ({ ...a }));
+  const partnerAccounts: PafmsAccount[] = partners.flatMap((p, idx) =>
+    buildPartnerAccounts(p.id, p.name, idx).map((a) => ({ ...a }))
+  );
+  const accounts = [...baseAccounts, ...partnerAccounts];
+
+  const entries: PafmsJournalEntry[] = [
+    {
+      id: 'je-001',
+      entryNumber: 'JV-0001',
+      date: `${currentYear}-01-02`,
+      periodKey: `${currentYear}-01`,
+      type: 'opening',
+      description: 'Initial Musharakah capital contribution — Rana, Thasli & Faisal',
+      reference: 'DEP-CAP-01',
+      paymentMethod: 'Bank Transfer',
+      category: 'Capital',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 850000, credit: 0 },
+        { accountId: 'acc-1010', accountCode: '1010', accountName: 'Cash on Hand', debit: 150000, credit: 0 },
+        { accountId: 'acc-cap-p-rana', accountCode: '3101', accountName: 'Rana — Capital Account', debit: 0, credit: 500000 },
+        { accountId: 'acc-cap-p-thasli', accountCode: '3102', accountName: 'Thasli — Capital Account', debit: 0, credit: 300000 },
+        { accountId: 'acc-cap-p-faisal', accountCode: '3103', accountName: 'Faisal — Capital Account', debit: 0, credit: 200000 },
+      ],
+      totalDebit: 1000000,
+      totalCredit: 1000000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-002',
+      entryNumber: 'JV-0002',
+      date: `${currentYear}-01-12`,
+      periodKey: `${currentYear}-01`,
+      type: 'expense',
+      description: 'Wholesale merchandise purchase (spices & organic goods)',
+      reference: 'PUR-104',
+      paymentMethod: 'Bank Transfer',
+      category: 'COGS',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-5010', accountCode: '5010', accountName: 'Cost of Goods Sold', debit: 260000, credit: 0 },
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 0, credit: 210000 },
+        { accountId: 'acc-2010', accountCode: '2010', accountName: 'Accounts Payable', debit: 0, credit: 50000 },
+      ],
+      totalDebit: 260000,
+      totalCredit: 260000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-003',
+      entryNumber: 'JV-0003',
+      date: `${currentYear}-01-25`,
+      periodKey: `${currentYear}-01`,
+      type: 'income',
+      description: 'January wholesale sales revenue',
+      reference: 'INV-001',
+      paymentMethod: 'Bank Transfer',
+      category: 'Sales',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 340000, credit: 0 },
+        { accountId: 'acc-1100', accountCode: '1100', accountName: 'Accounts Receivable', debit: 75000, credit: 0 },
+        { accountId: 'acc-4010', accountCode: '4010', accountName: 'Sales Revenue', debit: 0, credit: 415000 },
+      ],
+      totalDebit: 415000,
+      totalCredit: 415000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-004',
+      entryNumber: 'JV-0004',
+      date: `${currentYear}-01-31`,
+      periodKey: `${currentYear}-01`,
+      type: 'expense',
+      description: 'January rent, staff salaries & utilities',
+      reference: 'EXP-JAN',
+      paymentMethod: 'Bank Transfer',
+      category: 'Operating',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-5200', accountCode: '5200', accountName: 'Rent & Premises', debit: 25000, credit: 0 },
+        { accountId: 'acc-5100', accountCode: '5100', accountName: 'Salaries & Wages', debit: 45000, credit: 0 },
+        { accountId: 'acc-5300', accountCode: '5300', accountName: 'Utilities & Communications', debit: 8500, credit: 0 },
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 0, credit: 78500 },
+      ],
+      totalDebit: 78500,
+      totalCredit: 78500,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-005',
+      entryNumber: 'JV-0005',
+      date: `${currentYear}-02-14`,
+      periodKey: `${currentYear}-02`,
+      type: 'income',
+      description: 'February retail & distribution revenue',
+      reference: 'INV-002',
+      paymentMethod: 'Bank Transfer',
+      category: 'Sales',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 295000, credit: 0 },
+        { accountId: 'acc-1010', accountCode: '1010', accountName: 'Cash on Hand', debit: 55000, credit: 0 },
+        { accountId: 'acc-4010', accountCode: '4010', accountName: 'Sales Revenue', debit: 0, credit: 350000 },
+      ],
+      totalDebit: 350000,
+      totalCredit: 350000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-006',
+      entryNumber: 'JV-0006',
+      date: `${currentYear}-02-18`,
+      periodKey: `${currentYear}-02`,
+      type: 'expense',
+      description: 'February COGS & delivery logistics',
+      reference: 'EXP-FEB',
+      paymentMethod: 'Bank Transfer',
+      category: 'COGS',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-5010', accountCode: '5010', accountName: 'Cost of Goods Sold', debit: 185000, credit: 0 },
+        { accountId: 'acc-5400', accountCode: '5400', accountName: 'Logistics & Delivery', debit: 18000, credit: 0 },
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 0, credit: 203000 },
+      ],
+      totalDebit: 203000,
+      totalCredit: 203000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-007',
+      entryNumber: 'JV-0007',
+      date: `${currentYear}-02-22`,
+      periodKey: `${currentYear}-02`,
+      type: 'withdrawal',
+      description: 'Partner personal drawing — Rana (NOT operating expense)',
+      reference: 'DRW-R-01',
+      paymentMethod: 'Cash',
+      category: 'Drawings',
+      partnerId: 'p-rana',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-cur-p-rana', accountCode: '3201', accountName: 'Rana — Current / Drawings Account', debit: 20000, credit: 0 },
+        { accountId: 'acc-1010', accountCode: '1010', accountName: 'Cash on Hand', debit: 0, credit: 20000 },
+      ],
+      totalDebit: 20000,
+      totalCredit: 20000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+    {
+      id: 'je-008',
+      entryNumber: 'JV-0008',
+      date: `${currentYear}-02-26`,
+      periodKey: `${currentYear}-02`,
+      type: 'partner_loan',
+      description: 'Interest-free Qard Hasan working capital loan from Thasli',
+      reference: 'LN-T-01',
+      paymentMethod: 'Bank Transfer',
+      category: 'Partner Loan',
+      partnerId: 'p-thasli',
+      status: 'posted',
+      lines: [
+        { accountId: 'acc-1020', accountCode: '1020', accountName: 'Bank Account', debit: 40000, credit: 0 },
+        { accountId: 'acc-loan-p-thasli', accountCode: '2202', accountName: 'Thasli — Partner Loan Account', debit: 0, credit: 40000 },
+      ],
+      totalDebit: 40000,
+      totalCredit: 40000,
+      createdByUid: ownerUid,
+      createdByEmail: ownerEmail,
+    },
+  ];
+
+  const auditLogs: PafmsAuditLog[] = [
+    {
+      id: 'log-001',
+      action: 'CREATE_BUSINESS',
+      entityType: 'business',
+      entityId: businessId,
+      summary: 'Initialized Al-Barakah Trading Co. (Musharakah, INR)',
+      actorUid: ownerUid,
+      actorEmail: ownerEmail,
+      actorRole: 'owner',
+    },
+    {
+      id: 'log-002',
+      action: 'POST_JOURNAL',
+      entityType: 'journal_entry',
+      entityId: 'je-001',
+      summary: 'Posted initial Musharakah capital ₹10,00,000 (balanced)',
+      actorUid: ownerUid,
+      actorEmail: ownerEmail,
+      actorRole: 'owner',
+    },
+  ];
+
+  return { business, partners, accounts, entries, distributions: [], auditLogs };
+}

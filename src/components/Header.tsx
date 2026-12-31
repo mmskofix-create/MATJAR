@@ -19,13 +19,15 @@ export function Header() {
     { to: '/learn', label: t.nav.learn },
     { to: '/fiqh-al-muamalat', label: t.nav.fiqh },
     { to: '/business-models', label: t.nav.models },
+    { to: '/pafms', label: 'PAFMS' },
     { to: '/qa', label: t.nav.qa },
-    { to: '/library', label: t.nav.library },
   ];
 
   const drawerLinks = [
+    { to: '/portal', label: 'MATJAR Hub' },
     { to: '/', label: t.nav.home },
     ...primaryLinks,
+    { to: '/library', label: t.nav.library },
     { to: '/practical-guide', label: t.nav.guide },
     { to: '/search', label: t.nav.search },
     { to: '/about', label: t.nav.about },
