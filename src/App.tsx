@@ -11,7 +11,9 @@ import { LanguageProvider } from './context/LanguageContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { CalculatorsPage } from './pages/CalculatorsPage';
 import { ContactPage } from './pages/ContactPage';
+import { HalalGuidePage } from './pages/HalalGuidePage';
 import { HomePage } from './pages/HomePage';
 import { LibraryPage } from './pages/LibraryPage';
 import { PafmsPage } from './pages/PafmsPage';
@@ -30,7 +32,11 @@ function ScrollToTop() {
 
 function AppShell() {
   const { pathname } = useLocation();
-  const isStandalone = pathname === '/portal' || pathname.startsWith('/pafms');
+  const isStandalone =
+    pathname === '/portal' ||
+    pathname.startsWith('/pafms') ||
+    pathname === '/calculators' ||
+    pathname === '/halal-guide';
 
   if (isStandalone) {
     return (
@@ -38,6 +44,8 @@ function AppShell() {
         <Route path="/portal" element={<PortalPage />} />
         <Route path="/pafms" element={<PafmsPage />} />
         <Route path="/pafms/*" element={<PafmsPage />} />
+        <Route path="/calculators" element={<CalculatorsPage />} />
+        <Route path="/halal-guide" element={<HalalGuidePage />} />
       </Routes>
     );
   }

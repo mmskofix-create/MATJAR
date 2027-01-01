@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Calculator, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Calculator, Coins, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead';
 import { useLanguage } from '../context/LanguageContext';
@@ -110,39 +110,57 @@ export function PortalPage() {
             </div>
           </Link>
 
-          {/* 03. Not Confirmed */}
-          <div className="bg-[#07261E]/55 border border-[#F7F3E9]/14 rounded-lg p-4 sm:p-5 flex flex-col justify-between min-h-[116px] sm:min-h-[126px]">
+          {/* 03. Zakat & Business Calculators */}
+          <Link
+            to="/calculators"
+            className="group bg-[#134E3E] border border-[#C5A45D]/40 text-[#F7F3E9] rounded-lg p-4 sm:p-5 flex flex-col justify-between min-h-[138px] sm:min-h-[148px] hover:-translate-y-0.5 transition-transform shadow-sm"
+          >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-[11px] font-medium text-[#F7F3E9]/45 tabular-nums">03.</span>
-                <Clock className="w-3.5 h-3.5 text-[#F7F3E9]/35" />
+                <span className="text-[11px] font-semibold text-[#C5A45D] tabular-nums">03.</span>
+                <Coins className="w-4 h-4 text-[#C5A45D]" />
               </div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#F7F3E9]/65 leading-snug">
+              <p className="font-arabic text-sm sm:text-base text-[#C5A45D] leading-tight mb-0.5" dir="rtl">
+                الزكاة والحاسبات
+              </p>
+              <h2 className="font-display text-base sm:text-xl font-bold text-white leading-snug">
                 {dict.sections.s3.title}
               </h2>
-              <p className="hidden sm:block mt-1 text-xs text-[#F7F3E9]/45 leading-relaxed line-clamp-2">
+              <p className="hidden sm:block mt-1.5 text-xs text-[#F7F3E9]/80 leading-relaxed line-clamp-2">
                 {dict.sections.s3.desc}
               </p>
             </div>
-            <p className="mt-3 text-[11px] text-[#C5A45D]/70">{dict.comingSoon}</p>
-          </div>
+            <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#C5A45D]">
+              <span>{dict.enter}</span>
+              <ArrowIcon className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
 
-          {/* 04. Not Confirmed */}
-          <div className="bg-[#07261E]/55 border border-[#F7F3E9]/14 rounded-lg p-4 sm:p-5 flex flex-col justify-between min-h-[116px] sm:min-h-[126px]">
+          {/* 04. Halal/Haram Guide & Q&A */}
+          <Link
+            to="/halal-guide"
+            className="group bg-[#FCFBF7] text-[#242820] rounded-lg p-4 sm:p-5 flex flex-col justify-between min-h-[138px] sm:min-h-[148px] hover:-translate-y-0.5 transition-transform shadow-sm"
+          >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-[11px] font-medium text-[#F7F3E9]/45 tabular-nums">04.</span>
-                <Clock className="w-3.5 h-3.5 text-[#F7F3E9]/35" />
+                <span className="text-[11px] font-semibold text-[#A0823E] tabular-nums">04.</span>
+                <ShieldCheck className="w-4 h-4 text-[#0B392D]" />
               </div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#F7F3E9]/65 leading-snug">
+              <p className="font-arabic text-sm sm:text-base text-[#A0823E] leading-tight mb-0.5" dir="rtl">
+                الحلال والحرام
+              </p>
+              <h2 className="font-display text-base sm:text-xl font-bold text-[#0B392D] leading-snug">
                 {dict.sections.s4.title}
               </h2>
-              <p className="hidden sm:block mt-1 text-xs text-[#F7F3E9]/45 leading-relaxed line-clamp-2">
+              <p className="hidden sm:block mt-1.5 text-xs text-[#5A6054] leading-relaxed line-clamp-2">
                 {dict.sections.s4.desc}
               </p>
             </div>
-            <p className="mt-3 text-[11px] text-[#C5A45D]/70">{dict.comingSoon}</p>
-          </div>
+            <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0B392D]">
+              <span>{dict.enter}</span>
+              <ArrowIcon className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </Link>
         </div>
       </main>
 

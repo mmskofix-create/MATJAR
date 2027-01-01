@@ -86,15 +86,15 @@ export const pafmsI18n: Record<Language, PafmsDict> = {
         pafms: {
           title: 'P A F M S',
           ar: 'نظام محاسبة الشراكات',
-          desc: 'Partnership Accounting & Financial Management System with double-entry ledger, P&L, settlements, and reports.',
+          desc: 'Simple halal Musharakah & Mudarabah tracker for companies, partners, investments, profit & loss.',
         },
         s3: {
-          title: 'Section 03',
-          desc: 'Reserved for an upcoming MATJAR module. Confirmation pending.',
+          title: 'Zakat & Calculators',
+          desc: 'Business Zakat, Mudaraba, Musharaka & Debt tracker in Malayalam.',
         },
         s4: {
-          title: 'Section 04',
-          desc: 'Reserved for an upcoming MATJAR module. Confirmation pending.',
+          title: 'Halal/Haram & Q&A',
+          desc: 'Riba, insurance, EMI, stocks, crypto, dropshipping & scholar Q&A.',
         },
       },
     },
@@ -169,15 +169,15 @@ export const pafmsI18n: Record<Language, PafmsDict> = {
         pafms: {
           title: 'P A F M S',
           ar: 'نظام محاسبة الشراكات',
-          desc: 'نظام محاسبة الشراكات والإدارة المالية بالقيد المزدوج، وتوزيع الأرباح والتسويات والتقارير.',
+          desc: 'تتبع بسيط وحلال للشركات والشركاء ورأس المال وتوزيع الأرباح والخسائر.',
         },
         s3: {
-          title: 'القسم 03',
-          desc: 'مخصص لوحدة قادمة ضمن منصة متجر. قيد الإعداد.',
+          title: 'الزكاة والحاسبات',
+          desc: 'حاسبة زكاة التجارة والمضاربة والمشاركة ومتتبع الديون.',
         },
         s4: {
-          title: 'القسم 04',
-          desc: 'مخصص لوحدة قادمة ضمن منصة متجر. قيد الإعداد.',
+          title: 'الحلال والحرام والأسئلة',
+          desc: 'دليل الربا والتأمين والأسهم والعملات الرقمية وأسئلة العلماء.',
         },
       },
     },
@@ -252,15 +252,15 @@ export const pafmsI18n: Record<Language, PafmsDict> = {
         pafms: {
           title: 'P A F M S',
           ar: 'പങ്കാളിത്ത അക്കൗണ്ടിംഗ്',
-          desc: 'ഡബിൾ-എൻട്രി ലെഡ്ജർ, ലാഭനഷ്ട വിഭജനം, പങ്കാളി സെറ്റിൽമെന്റുകൾ, PDF/Excel റിപ്പോർട്ടുകൾ.',
+          desc: 'കമ്പനികൾ, പങ്കാളികൾ, നിക്ഷേപം, ഹലാൽ ലാഭനഷ്ട വിഭജനം എന്നിവ ലളിതമായി ട്രാക്ക് ചെയ്യാം.',
         },
         s3: {
-          title: 'സെക്ഷൻ 03',
-          desc: 'വരാനിരിക്കുന്ന മത്ജർ വിഭാഗം. സ്ഥിരീകരിച്ചിട്ടില്ല.',
+          title: 'സകാത്ത് & കാൽക്കുലേറ്റർ',
+          desc: 'ബിസിനസ്സ് സകാത്ത്, മുളാറബ, മുശാറക്ക & കടം ട്രാക്കർ.',
         },
         s4: {
-          title: 'സെക്ഷൻ 04',
-          desc: 'വരാനിരിക്കുന്ന മത്ജർ വിഭാഗം. സ്ഥിരീകരിച്ചിട്ടില്ല.',
+          title: 'ഹലാൽ / ഹറാം & Q&A',
+          desc: 'പലിശ, ഇൻഷുറൻസ്, EMI, ഓഹരി, ക്രിപ്‌റ്റോ & ചോദ്യോത്തരം.',
         },
       },
     },
@@ -319,5 +319,269 @@ export const pafmsI18n: Record<Language, PafmsDict> = {
       role: 'റോൾ',
     },
     rulesNote: 'ഡബിൾ-എൻട്രി നിയമങ്ങൾ കർശനമാണ്: മൂലധനം വരുമാനമായി ചേർക്കില്ല, പിൻവലിക്കലുകൾ ചെലവായി കണക്കാക്കില്ല, അന്തിമമാക്കിയ എൻട്രികൾ സ്ഥിരമായി നീക്കം ചെയ്യാനാവില്ല.',
+  },
+};
+
+export interface SimplePafmsDict {
+  pageTitle: string;
+  pageSubtitle: string;
+  backToHub: string;
+  addCompany: string;
+  companyName: string;
+  partnershipType: string;
+  musharakah: string;
+  musharakahSub: string;
+  mudarabah: string;
+  mudarabahSub: string;
+  musharakahRule: string;
+  mudarabahRule: string;
+  totalCapital: string;
+  totalProfit: string;
+  totalLoss: string;
+  netProfit: string;
+  netLoss: string;
+  partnersTitle: string;
+  addPartner: string;
+  editPartner: string;
+  partnerName: string;
+  role: string;
+  activePartner: string;
+  capitalProvider: string;
+  mudarib: string;
+  invested: string;
+  capitalShare: string;
+  profitShare: string;
+  lossShare: string;
+  profitEarned: string;
+  lossShared: string;
+  currentBalance: string;
+  matchCapital: string;
+  ratioWarning: string;
+  recordTitle: string;
+  profit: string;
+  loss: string;
+  amount: string;
+  date: string;
+  note: string;
+  notePlaceholder: string;
+  sharePreview: string;
+  saveProfit: string;
+  saveLoss: string;
+  historyTitle: string;
+  noCompanies: string;
+  noPartners: string;
+  noRecords: string;
+  save: string;
+  cancel: string;
+  edit: string;
+  undo: string;
+  reversed: string;
+  pdf: string;
+  excel: string;
+  print: string;
+  demoNotice: string;
+  signIn: string;
+  signOut: string;
+  loadSample: string;
+  currency: string;
+  partnersCount: string;
+  noMudarabahLoss: string;
+}
+
+export const simplePafmsI18n: Record<Language, SimplePafmsDict> = {
+  en: {
+    pageTitle: 'Partnership Accounts',
+    pageSubtitle: 'Simple halal profit & loss tracking for your companies',
+    backToHub: 'MATJAR Hub',
+    addCompany: 'Add Company',
+    companyName: 'Company Name',
+    partnershipType: 'Partnership Type',
+    musharakah: 'Musharakah',
+    musharakahSub: 'Joint capital — profit agreed, loss by investment',
+    mudarabah: 'Mudarabah',
+    mudarabahSub: 'Capital + work — loss only by investor',
+    musharakahRule: 'Halal Musharakah Rule: Profit follows the agreed ratio. Financial loss is always shared strictly according to each partner’s investment percentage.',
+    mudarabahRule: 'Halal Mudarabah Rule: Profit follows the agreed ratio. Financial loss is borne only by the capital provider(s); the working partner (Mudarib) loses only effort.',
+    totalCapital: 'Total Investment',
+    totalProfit: 'Total Profit',
+    totalLoss: 'Total Loss',
+    netProfit: 'Net Profit',
+    netLoss: 'Net Loss',
+    partnersTitle: 'Partners & Investments',
+    addPartner: 'Add Partner',
+    editPartner: 'Edit Partner',
+    partnerName: 'Partner Name',
+    role: 'Role',
+    activePartner: 'Partner',
+    capitalProvider: 'Investor (Rabb al-Mal)',
+    mudarib: 'Worker (Mudarib)',
+    invested: 'Invested',
+    capitalShare: 'Capital %',
+    profitShare: 'Profit %',
+    lossShare: 'Loss %',
+    profitEarned: 'Profit Earned',
+    lossShared: 'Loss Shared',
+    currentBalance: 'Balance',
+    matchCapital: 'Match Capital %',
+    ratioWarning: 'Profit shares should total 100%',
+    recordTitle: 'Add Profit or Loss',
+    profit: 'Profit',
+    loss: 'Loss',
+    amount: 'Amount',
+    date: 'Date',
+    note: 'Note',
+    notePlaceholder: 'e.g. January sales profit or damaged stock loss',
+    sharePreview: 'Partner Share Preview',
+    saveProfit: 'Save Profit',
+    saveLoss: 'Save Loss',
+    historyTitle: 'Profit & Loss History',
+    noCompanies: 'No companies added yet. Create your first company or load the sample.',
+    noPartners: 'Add partners and their investments to calculate shares automatically.',
+    noRecords: 'No profit or loss entries recorded yet.',
+    save: 'Save',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    undo: 'Undo',
+    reversed: 'Undone',
+    pdf: 'PDF',
+    excel: 'Excel',
+    print: 'Print',
+    demoNotice: 'Saved locally on this device. Sign in with Google to save securely to the cloud.',
+    signIn: 'Sign In',
+    signOut: 'Sign Out',
+    loadSample: 'Load Sample',
+    currency: 'Currency',
+    partnersCount: 'Partners',
+    noMudarabahLoss: 'Loss borne by investor(s)',
+  },
+  ar: {
+    pageTitle: 'حسابات الشراكة',
+    pageSubtitle: 'تتبع بسيط وحلال للأرباح والخسائر لشركاتك',
+    backToHub: 'بوابة متجر',
+    addCompany: 'إضافة شركة',
+    companyName: 'اسم الشركة',
+    partnershipType: 'نوع الشراكة',
+    musharakah: 'مشاركة',
+    musharakahSub: 'رأس مال مشترك — الربح بالاتفاق والخسارة بنسبة المال',
+    mudarabah: 'مضاربة',
+    mudarabahSub: 'مال وعمل — الخسارة المالية على رب المال فقط',
+    musharakahRule: 'قاعدة المشاركة الشرعية: الربح على ما اتفق عليه الشركاء، أما الخسارة المالية فتُوزّع حتماً بنسبة حصة كل شريك في رأس المال.',
+    mudarabahRule: 'قاعدة المضاربة الشرعية: الربح على ما اتفق عليه، أما الخسارة المالية فيتحملها رب المال وحده، ويخسر المضارب جهده فقط.',
+    totalCapital: 'إجمالي رأس المال',
+    totalProfit: 'إجمالي الربح',
+    totalLoss: 'إجمالي الخسارة',
+    netProfit: 'صافي الربح',
+    netLoss: 'صافي الخسارة',
+    partnersTitle: 'الشركاء ورأس المال',
+    addPartner: 'إضافة شريك',
+    editPartner: 'تعديل شريك',
+    partnerName: 'اسم الشريك',
+    role: 'الدور',
+    activePartner: 'شريك',
+    capitalProvider: 'رب المال',
+    mudarib: 'مضارب (عامل)',
+    invested: 'المبلغ المستثمر',
+    capitalShare: 'نسبة المال',
+    profitShare: 'نسبة الربح',
+    lossShare: 'نسبة الخسارة',
+    profitEarned: 'الربح المكتسب',
+    lossShared: 'حصة الخسارة',
+    currentBalance: 'الرصيد الحالي',
+    matchCapital: 'مطابقة نسبة المال',
+    ratioWarning: 'يجب أن يكون مجموع نسب الربح 100%',
+    recordTitle: 'تسجيل ربح أو خسارة',
+    profit: 'ربح',
+    loss: 'خسارة',
+    amount: 'المبلغ',
+    date: 'التاريخ',
+    note: 'ملاحظة',
+    notePlaceholder: 'مثال: ربح مبيعات يناير أو خسارة بضاعة',
+    sharePreview: 'معاينة توزيع الحصص',
+    saveProfit: 'حفظ الربح',
+    saveLoss: 'حفظ الخسارة',
+    historyTitle: 'سجل الأرباح والخسائر',
+    noCompanies: 'لا توجد شركات بعد. أضف شركتك الأولى أو حمّل النموذج.',
+    noPartners: 'أضف الشركاء ومبالغ استثمارهم ليتم الحساب تلقائياً.',
+    noRecords: 'لا توجد سجلات أرباح أو خسائر بعد.',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    edit: 'تعديل',
+    undo: 'تراجع',
+    reversed: 'ملغى',
+    pdf: 'PDF',
+    excel: 'Excel',
+    print: 'طباعة',
+    demoNotice: 'محفوظ محلياً على هذا الجهاز. سجّل الدخول بحساب Google للحفظ السحابي الآمن.',
+    signIn: 'تسجيل الدخول',
+    signOut: 'خروج',
+    loadSample: 'تحميل نموذج',
+    currency: 'العملة',
+    partnersCount: 'شركاء',
+    noMudarabahLoss: 'الخسارة على رب المال فقط',
+  },
+  ml: {
+    pageTitle: 'പങ്കാളിത്ത കണക്കുകൾ',
+    pageSubtitle: 'കമ്പനികളുടെ ഹലാൽ ലാഭനഷ്ട വിഭജനം ലളിതമായി കൈകാര്യം ചെയ്യാം',
+    backToHub: 'മത്ജർ ഹബ്',
+    addCompany: 'കമ്പനി ചേർക്കുക',
+    companyName: 'കമ്പനിയുടെ പേര്',
+    partnershipType: 'പങ്കാളിത്ത രീതി',
+    musharakah: 'മുശാറക്ക',
+    musharakahSub: 'പങ്കാളികളുടെ മൂലധനം — ലാഭം കരാർ പ്രകാരം, നഷ്ടം മൂലധന അനുപാതത്തിൽ',
+    mudarabah: 'മുളാറബ',
+    mudarabahSub: 'മൂലധനവും അധ്വാനവും — നഷ്ടം മൂലധനദാതാവിന് മാത്രം',
+    musharakahRule: 'ഹലാൽ മുശാറക്ക നിയമം: ലാഭം കരാറിലുള്ള ശതമാനമനുസരിച്ചും, സാമ്പത്തിക നഷ്ടം ഓരോ പങ്കാളിയും നിക്ഷേപിച്ച തുകയുടെ അനുപാതത്തിലും മാത്രമായിരിക്കും.',
+    mudarabahRule: 'ഹലാൽ മുളാറബ നിയമം: ലാഭം കരാറിലുള്ള ശതമാനമനുസരിച്ചായിരിക്കും. സാമ്പത്തിക നഷ്ടം മൂലധനം നൽകിയവർക്ക് മാത്രം ബാധകമാണ്.',
+    totalCapital: 'ആകെ നിക്ഷേപം',
+    totalProfit: 'ആകെ ലാഭം',
+    totalLoss: 'ആകെ നഷ്ടം',
+    netProfit: 'അറ്റാദായം',
+    netLoss: 'അറ്റനഷ്ടം',
+    partnersTitle: 'പങ്കാളികളും നിക്ഷേപവും',
+    addPartner: 'പങ്കാളിയെ ചേർക്കുക',
+    editPartner: 'വിവരം മാറ്റുക',
+    partnerName: 'പങ്കാളിയുടെ പേര്',
+    role: 'റോൾ',
+    activePartner: 'പങ്കാളി',
+    capitalProvider: 'മൂലധനദാതാവ്',
+    mudarib: 'മുളാരിബ് (ജോലി)',
+    invested: 'നിക്ഷേപിച്ച തുക',
+    capitalShare: 'മൂലധന %',
+    profitShare: 'ലാഭ %',
+    lossShare: 'നഷ്ട %',
+    profitEarned: 'ലഭിച്ച ലാഭം',
+    lossShared: 'നഷ്ടവിഹിതം',
+    currentBalance: 'നിലവിലെ ബാലൻസ്',
+    matchCapital: 'മൂലധന % ആക്കുക',
+    ratioWarning: 'ലാഭ ശതമാനങ്ങളുടെ ആകെത്തുക 100% ആകണം',
+    recordTitle: 'ലാഭം / നഷ്ടം ചേർക്കുക',
+    profit: 'ലാഭം',
+    loss: 'നഷ്ടം',
+    amount: 'തുക',
+    date: 'തീയതി',
+    note: 'കുറിപ്പ്',
+    notePlaceholder: 'ഉദാ: ജനുവരി വിൽപ്പന ലാഭം',
+    sharePreview: 'ഓരോരുത്തരുടെയും വിഹിതം',
+    saveProfit: 'ലാഭം സേവ് ചെയ്യുക',
+    saveLoss: 'നഷ്ടം സേവ് ചെയ്യുക',
+    historyTitle: 'ലാഭനഷ്ട ചരിത്രം',
+    noCompanies: 'കമ്പനികൾ ഒന്നും ചേർത്തിട്ടില്ല. ആദ്യത്തെ കമ്പനി ചേർക്കാം അല്ലെങ്കിൽ സാമ്പിൾ ലോഡ് ചെയ്യാം.',
+    noPartners: 'വിഹിതം കണക്കാക്കാൻ പങ്കാളികളെയും അവരുടെ നിക്ഷേപത്തുകയും ചേർക്കുക.',
+    noRecords: 'ഇതുവരെ ലാഭനഷ്ട വിവരങ്ങൾ ചേർത്തിട്ടില്ല.',
+    save: 'സേവ് ചെയ്യുക',
+    cancel: 'റദ്ദാക്കുക',
+    edit: 'തിരുത്തുക',
+    undo: 'റദ്ദാക്കുക',
+    reversed: 'റദ്ദാക്കിയത്',
+    pdf: 'PDF',
+    excel: 'Excel',
+    print: 'പ്രിന്റ്',
+    demoNotice: 'ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തിരിക്കുന്നു. ക്ലൗഡിൽ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ Google സൈൻ ഇൻ ചെയ്യുക.',
+    signIn: 'സൈൻ ഇൻ',
+    signOut: 'സൈൻ ഔട്ട്',
+    loadSample: 'സാമ്പിൾ',
+    currency: 'കറൻസി',
+    partnersCount: 'പങ്കാളികൾ',
+    noMudarabahLoss: 'നഷ്ടം മൂലധനദാതാവിന് മാത്രം',
   },
 };
