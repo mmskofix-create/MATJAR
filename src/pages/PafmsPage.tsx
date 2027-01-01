@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Building2,
   Download,
   FileSpreadsheet,
@@ -34,6 +35,7 @@ import {
   recordDistribution,
   reverseJournalEntry,
   savePafmsPartner,
+  updatePafmsBusiness,
 } from '../pafms/pafmsService';
 import {
   CURRENCIES,
@@ -209,7 +211,7 @@ function loadLocalStore(): LocalStore {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as LocalStore;
-      if (parsed && Array.isArray(parsed.companies) && parsed.companies.length > 0) {
+      if (parsed && Array.isArray(parsed.companies)) {
         return parsed;
       }
     }
@@ -220,9 +222,11 @@ function loadLocalStore(): LocalStore {
 }
 
 export function PafmsPage() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, dir } = useLanguage();
   const { user, authReady, signInWithGoogle, logOut } = useAuth();
   const t = simplePafmsI18n[lang];
+  const BackIcon = dir === 'rtl' ? ArrowRight : ArrowLeft;
+  const ForwardIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const isLocalMode = !user;
 
@@ -259,6 +263,10 @@ export function PafmsPage() {
   const [entryNote, setEntryNote] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Delete company confirmation modal
+  const [confirmDeleteCo, setConfirmDeleteCo] = useState<PafmsBusiness | null>(null);
+  const [deletingCo, setDeletingCo] = useState(false);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localStore));
@@ -293,7 +301,11 @@ export function PafmsPage() {
         const list = await fetchOwnedBusinesses(user.uid);
         setCloudCompanies(list);
         const target =
-          selectId || (list.some((b) => b.id === activeBizId) ? activeBizId : list[0]?.id || '');
+          selectId !== undefined
+            ? selectId
+            : activeBizId && list.some((b) => b.id === activeBizId)
+            ? activeBizId
+            : '';
         setActiveBizId(target);
         if (target) await loadCloudBundle(target);
       } catch (err) {
@@ -310,13 +322,13 @@ export function PafmsPage() {
       refreshCloudCompanies();
     } else if (authReady && !user) {
       setActiveBizId((prev) =>
-        localStore.companies.some((c) => c.id === prev) ? prev : localStore.companies[0]?.id || ''
+        prev && localStore.companies.some((c) => c.id === prev) ? prev : ''
       );
     }
   }, [authReady, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const companies = isLocalMode ? localStore.companies : cloudCompanies;
-  const activeCompany = companies.find((c) => c.id === activeBizId) || companies[0] || null;
+  const activeCompany = activeBizId ? companies.find((c) => c.id === activeBizId) || null : null;
   const currentBizId = activeCompany?.id || '';
 
   const rawPartners = isLocalMode ? localStore.partnersByBiz[currentBizId] || [] : cloudPartners;
@@ -430,13 +442,26 @@ export function PafmsPage() {
 
   const handleSelectCompany = async (id: string) => {
     setActiveBizId(id);
+    setShowCompanyForm(false);
     setShowPartnerForm(false);
     setEditingPartnerId(null);
     setErrorMsg('');
     setOkMsg('');
     if (!isLocalMode) {
+      setCloudPartners([]);
+      setCloudAccounts([]);
+      setCloudEntries([]);
+      setCloudRecords([]);
       await loadCloudBundle(id);
     }
+  };
+
+  const handleBackToCompanies = () => {
+    setActiveBizId('');
+    setShowPartnerForm(false);
+    setEditingPartnerId(null);
+    setErrorMsg('');
+    setOkMsg('');
   };
 
   const handleCreateCompany = async (e: FormEvent) => {
@@ -483,6 +508,46 @@ export function PafmsPage() {
       showToast(err instanceof Error ? err.message : 'Unable to add company.', true);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleConfirmDeleteCompany = async () => {
+    if (!confirmDeleteCo) return;
+    const target = confirmDeleteCo;
+    setDeletingCo(true);
+    try {
+      if (isLocalMode) {
+        setLocalStore((prev) => {
+          const nextPartners = { ...prev.partnersByBiz };
+          delete nextPartners[target.id];
+          const removedRecords = prev.recordsByBiz[target.id] || [];
+          const nextRecords = { ...prev.recordsByBiz };
+          delete nextRecords[target.id];
+          const nextNotes = { ...prev.notesByRecordId };
+          for (const rec of removedRecords) {
+            delete nextNotes[rec.id];
+          }
+          return {
+            companies: prev.companies.filter((c) => c.id !== target.id),
+            partnersByBiz: nextPartners,
+            recordsByBiz: nextRecords,
+            notesByRecordId: nextNotes,
+          };
+        });
+      } else {
+        const actor = { uid: user!.uid, email: user!.email || '', role: 'owner' };
+        await updatePafmsBusiness(target.id, { active: false }, actor);
+        setCloudCompanies((prev) => prev.filter((c) => c.id !== target.id));
+      }
+      if (activeBizId === target.id) {
+        handleBackToCompanies();
+      }
+      setConfirmDeleteCo(null);
+      showToast(`${target.name} — ${t.companyDeleted}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to delete company.', true);
+    } finally {
+      setDeletingCo(false);
     }
   };
 
@@ -781,7 +846,24 @@ export function PafmsPage() {
   const handleLoadSampleIntoLocal = () => {
     const sample = buildSimpleSample();
     setLocalStore(sample);
-    setActiveBizId(sample.companies[0].id);
+    setActiveBizId('');
+  };
+
+  const getLocalCompanyStats = (bizId: string) => {
+    const coPartners = (localStore.partnersByBiz[bizId] || []).filter((p) => p.status === 'active');
+    const coRecords = localStore.recordsByBiz[bizId] || [];
+    const invested = roundMoney(coPartners.reduce((s, p) => s + Math.max(0, p.openingCapital), 0));
+    const profit = roundMoney(
+      coRecords.filter((r) => r.kind === 'profit').reduce((s, r) => s + r.distributedAmount, 0)
+    );
+    const loss = roundMoney(
+      coRecords.filter((r) => r.kind === 'loss').reduce((s, r) => s + r.distributedAmount, 0)
+    );
+    return {
+      partnerCount: coPartners.length,
+      invested,
+      net: roundMoney(profit - loss),
+    };
   };
 
   const handleExport = (format: 'pdf' | 'excel') => {
@@ -844,7 +926,7 @@ export function PafmsPage() {
               to="/portal"
               className="inline-flex items-center gap-1.5 text-xs text-[#C5A45D] hover:text-white shrink-0"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <BackIcon className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t.backToHub}</span>
             </Link>
             <span className="text-white/25">|</span>
@@ -922,132 +1004,245 @@ export function PafmsPage() {
           </div>
         )}
 
-        {/* Company Selector Strip */}
-        <section className="no-print space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {companies.map((c) => {
-              const active = c.id === currentBizId;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => handleSelectCompany(c.id)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-sm transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0B392D] text-[#F7F3E9] border-[#0B392D] font-medium'
-                      : 'bg-white text-[#242820] border-[#0B392D]/15 hover:border-[#C5A45D]'
-                  }`}
-                >
-                  <Building2 className={`h-3.5 w-3.5 ${active ? 'text-[#C5A45D]' : 'text-[#0B392D]'}`} />
-                  <span>{c.name}</span>
-                  <span className={`text-[11px] ${active ? 'text-[#C5A45D]' : 'text-[#5A6054]'}`}>
-                    {c.partnershipType === 'musharakah' ? t.musharakah : t.mudarabah}
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setShowCompanyForm((s) => !s)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-dashed border-[#0B392D]/35 text-sm font-medium text-[#0B392D] hover:bg-white cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              {t.addCompany}
-            </button>
-          </div>
-
-          {/* Add Company Form */}
-          {showCompanyForm && (
-            <form
-              onSubmit={handleCreateCompany}
-              className="rounded-lg border border-[#0B392D]/15 bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-            >
-              <label className="text-xs font-medium text-[#5A6054] block sm:col-span-2">
-                {t.companyName}
-                <input
-                  required
-                  value={newCoName}
-                  onChange={(e) => setNewCoName(e.target.value)}
-                  placeholder="e.g. Al-Noor Textiles"
-                  className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm text-[#242820]"
-                />
-              </label>
-              <label className="text-xs font-medium text-[#5A6054] block">
-                {t.partnershipType}
-                <select
-                  value={newCoType}
-                  onChange={(e) => setNewCoType(e.target.value as PartnershipType)}
-                  className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm bg-white"
-                >
-                  <option value="musharakah">{t.musharakah}</option>
-                  <option value="mudarabah">{t.mudarabah}</option>
-                </select>
-              </label>
-              <label className="text-xs font-medium text-[#5A6054] block">
-                {t.currency}
-                <select
-                  value={newCoCurrency}
-                  onChange={(e) => setNewCoCurrency(e.target.value as CurrencyCode)}
-                  className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm bg-white"
-                >
-                  {CURRENCIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="sm:col-span-4 flex items-center justify-between gap-2 pt-1">
-                <p className="text-xs text-[#5A6054]">
-                  {newCoType === 'musharakah' ? t.musharakahSub : t.mudarabahSub}
+        {/* VIEW 1: Company Box Grid (when no company is selected) */}
+        {!activeCompany ? (
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-arabic text-2xl sm:text-3xl font-bold text-[#0B392D]">
+                  {t.yourCompanies}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#5A6054] mt-0.5">
+                  {t.selectCompanyHint}
                 </p>
-                <div className="flex gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowCompanyForm(false)}
-                    className="px-3 py-1.5 text-xs rounded border border-[#0B392D]/20 text-[#5A6054] cursor-pointer"
-                  >
-                    {t.cancel}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-4 py-1.5 text-xs font-medium rounded bg-[#0B392D] text-[#F7F3E9] hover:bg-[#134E3E] cursor-pointer"
-                  >
-                    {t.save}
-                  </button>
-                </div>
               </div>
-            </form>
-          )}
-        </section>
-
-        {/* Empty State */}
-        {!loadingCloud && !activeCompany ? (
-          <div className="rounded-xl border border-[#0B392D]/15 bg-white p-10 text-center space-y-4">
-            <Building2 className="h-9 w-9 mx-auto text-[#C5A45D]" />
-            <p className="text-sm text-[#5A6054] max-w-md mx-auto">{t.noCompanies}</p>
-            <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
-                onClick={() => setShowCompanyForm(true)}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-[#0B392D] text-[#F7F3E9] cursor-pointer"
+                onClick={() => setShowCompanyForm((s) => !s)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B392D] text-[#F7F3E9] text-sm font-medium hover:bg-[#134E3E] cursor-pointer shrink-0"
               >
-                + {t.addCompany}
+                <Plus className="h-4 w-4 text-[#C5A45D]" />
+                {t.addCompany}
               </button>
-              {isLocalMode && (
+            </div>
+
+            {/* Add Company Form */}
+            {showCompanyForm && (
+              <form
+                onSubmit={handleCreateCompany}
+                className="rounded-xl border border-[#C5A45D]/45 bg-white p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+              >
+                <label className="text-xs font-medium text-[#5A6054] block sm:col-span-2">
+                  {t.companyName}
+                  <input
+                    required
+                    value={newCoName}
+                    onChange={(e) => setNewCoName(e.target.value)}
+                    placeholder="e.g. Al-Noor Textiles"
+                    className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm text-[#242820]"
+                  />
+                </label>
+                <label className="text-xs font-medium text-[#5A6054] block">
+                  {t.partnershipType}
+                  <select
+                    value={newCoType}
+                    onChange={(e) => setNewCoType(e.target.value as PartnershipType)}
+                    className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm bg-white"
+                  >
+                    <option value="musharakah">{t.musharakah}</option>
+                    <option value="mudarabah">{t.mudarabah}</option>
+                  </select>
+                </label>
+                <label className="text-xs font-medium text-[#5A6054] block">
+                  {t.currency}
+                  <select
+                    value={newCoCurrency}
+                    onChange={(e) => setNewCoCurrency(e.target.value as CurrencyCode)}
+                    className="mt-1 w-full rounded border border-[#0B392D]/20 px-3 py-2 text-sm bg-white"
+                  >
+                    {CURRENCIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="sm:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <p className="text-xs text-[#5A6054]">
+                    {newCoType === 'musharakah' ? t.musharakahSub : t.mudarabahSub}
+                  </p>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setShowCompanyForm(false)}
+                      className="px-3 py-1.5 text-xs rounded border border-[#0B392D]/20 text-[#5A6054] cursor-pointer"
+                    >
+                      {t.cancel}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="px-4 py-1.5 text-xs font-medium rounded bg-[#0B392D] text-[#F7F3E9] hover:bg-[#134E3E] cursor-pointer"
+                    >
+                      {t.save}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            {/* Loading state */}
+            {loadingCloud && companies.length === 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-36 rounded-xl border border-[#0B392D]/10 bg-white/70 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : companies.length === 0 ? (
+              <div className="rounded-xl border border-[#0B392D]/15 bg-white p-10 text-center space-y-4">
+                <Building2 className="h-9 w-9 mx-auto text-[#C5A45D]" />
+                <p className="text-sm text-[#5A6054] max-w-md mx-auto">{t.noCompanies}</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCompanyForm(true)}
+                    className="px-4 py-2 text-sm font-medium rounded-lg bg-[#0B392D] text-[#F7F3E9] cursor-pointer"
+                  >
+                    + {t.addCompany}
+                  </button>
+                  {isLocalMode && (
+                    <button
+                      type="button"
+                      onClick={handleLoadSampleIntoLocal}
+                      className="px-4 py-2 text-sm font-medium rounded-lg border border-[#0B392D]/25 text-[#0B392D] cursor-pointer"
+                    >
+                      {t.loadSample}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {companies.map((c) => {
+                  const localStats = isLocalMode ? getLocalCompanyStats(c.id) : null;
+                  return (
+                    <div
+                      key={c.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleSelectCompany(c.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleSelectCompany(c.id);
+                        }
+                      }}
+                      className="group text-start rounded-xl border border-[#0B392D]/15 bg-white p-5 flex flex-col justify-between gap-4 hover:border-[#C5A45D] hover:-translate-y-0.5 transition-all cursor-pointer shadow-xs"
+                    >
+                      <div className="space-y-2.5 w-full">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="h-10 w-10 rounded-lg bg-[#0B392D] text-[#C5A45D] flex items-center justify-center shrink-0">
+                            <Building2 className="h-5 w-5" />
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F7F3E9] text-[#0B392D] border border-[#0B392D]/10">
+                              {c.partnershipType === 'musharakah' ? t.musharakah : t.mudarabah}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setConfirmDeleteCo(c);
+                              }}
+                              className="p-1.5 rounded text-[#5A6054] hover:text-red-800 hover:bg-red-50 transition-colors cursor-pointer"
+                              aria-label={`${t.deleteCompany}: ${c.name}`}
+                              title={t.deleteCompany}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h3 className="font-arabic text-xl font-bold text-[#0B392D] group-hover:text-[#134E3E] leading-snug">
+                            {c.name}
+                          </h3>
+                          <p className="text-xs text-[#5A6054] mt-0.5">
+                            {localStats
+                              ? `${localStats.partnerCount} ${t.partnersCount} · ${c.currency}`
+                              : `${c.currency}${c.startDate ? ` · ${c.startDate}` : ''}`}
+                          </p>
+                        </div>
+
+                        {localStats && (
+                          <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[#0B392D]/10 text-xs">
+                            <div>
+                              <span className="text-[#5A6054] block">{t.totalCapital}</span>
+                              <span className="font-semibold tabular-nums text-[#0B392D]">
+                                {formatCurrency(localStats.invested, c.currency)}
+                              </span>
+                            </div>
+                            <div className="text-end">
+                              <span className="text-[#5A6054] block">
+                                {localStats.net >= 0 ? t.netProfit : t.netLoss}
+                              </span>
+                              <span
+                                className={`font-semibold tabular-nums ${
+                                  localStats.net >= 0 ? 'text-[#0B392D]' : 'text-red-800'
+                                }`}
+                              >
+                                {formatCurrency(Math.abs(localStats.net), c.currency)}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-[#0B392D]/8 text-xs font-semibold text-[#0B392D] w-full">
+                        <span>{t.openCompany}</span>
+                        <ForwardIcon className="h-4 w-4 text-[#C5A45D] group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Quick Add Company Box */}
                 <button
                   type="button"
-                  onClick={handleLoadSampleIntoLocal}
-                  className="px-4 py-2 text-sm font-medium rounded-lg border border-[#0B392D]/25 text-[#0B392D] cursor-pointer"
+                  onClick={() => setShowCompanyForm(true)}
+                  className="rounded-xl border border-dashed border-[#0B392D]/30 bg-[#FCFBF7] p-5 min-h-[168px] flex flex-col items-center justify-center gap-2 text-[#0B392D] hover:bg-white hover:border-[#C5A45D] transition-colors cursor-pointer"
                 >
-                  {t.loadSample}
+                  <div className="h-10 w-10 rounded-full bg-[#0B392D]/8 flex items-center justify-center">
+                    <Plus className="h-5 w-5 text-[#0B392D]" />
+                  </div>
+                  <span className="text-sm font-semibold">{t.addCompany}</span>
                 </button>
-              )}
-            </div>
-          </div>
-        ) : activeCompany ? (
+              </div>
+            )}
+          </section>
+        ) : (
+          /* VIEW 2: Selected Company Details */
           <>
+            <div className="no-print">
+              <button
+                type="button"
+                onClick={handleBackToCompanies}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#0B392D]/20 bg-white text-xs sm:text-sm font-medium text-[#0B392D] hover:border-[#C5A45D] cursor-pointer"
+              >
+                <BackIcon className="h-4 w-4 text-[#C5A45D]" />
+                <span>{t.allCompanies}</span>
+              </button>
+            </div>
+
+            {loadingCloud && (
+              <div className="rounded-lg border border-[#0B392D]/10 bg-white/70 px-4 py-3 text-xs text-[#5A6054] animate-pulse">
+                Loading {activeCompany.name}...
+              </div>
+            )}
+
             {/* Selected Company Heading + 4 Totals */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1060,7 +1255,7 @@ export function PafmsPage() {
                     {activePartners.length} {t.partnersCount} · {cur}
                   </p>
                 </div>
-                <div className="no-print flex gap-1.5">
+                <div className="no-print flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleExport('excel')}
@@ -1081,6 +1276,16 @@ export function PafmsPage() {
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded bg-[#0B392D] text-[#F7F3E9] hover:bg-[#134E3E] cursor-pointer"
                   >
                     <Printer className="h-3.5 w-3.5" /> {t.print}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteCo(activeCompany)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded border border-red-700/25 bg-white text-red-800 hover:bg-red-50 cursor-pointer"
+                    aria-label={t.deleteCompany}
+                    title={t.deleteCompany}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">{t.deleteCompany}</span>
                   </button>
                 </div>
               </div>
@@ -1586,8 +1791,56 @@ export function PafmsPage() {
               </div>
             </section>
           </>
-        ) : null}
+        )}
       </main>
+
+      {/* Delete Company Confirmation Modal */}
+      {confirmDeleteCo && (
+        <div
+          className="no-print fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          onClick={() => !deletingCo && setConfirmDeleteCo(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-xl bg-white border border-[#0B392D]/15 shadow-lg p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="h-9 w-9 rounded-full bg-red-50 text-red-800 flex items-center justify-center shrink-0">
+                <Trash2 className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-[#0B392D]">
+                  {t.deleteConfirmTitle}
+                </h3>
+                <p className="text-sm font-semibold text-[#242820] mt-0.5 truncate">
+                  {confirmDeleteCo.name}
+                </p>
+                <p className="text-xs text-[#5A6054] mt-1 leading-relaxed">
+                  {t.deleteConfirmDesc}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deletingCo}
+                onClick={() => setConfirmDeleteCo(null)}
+                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#0B392D]/20 text-[#5A6054] hover:bg-[#FCFBF7] cursor-pointer disabled:opacity-50"
+              >
+                {t.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={deletingCo}
+                onClick={handleConfirmDeleteCompany}
+                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-red-800 text-white hover:bg-red-900 cursor-pointer disabled:opacity-50"
+              >
+                {deletingCo ? t.deleting : t.deleteCompany}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

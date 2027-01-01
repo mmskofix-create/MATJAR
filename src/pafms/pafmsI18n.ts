@@ -386,6 +386,15 @@ export interface SimplePafmsDict {
   currency: string;
   partnersCount: string;
   noMudarabahLoss: string;
+  yourCompanies: string;
+  selectCompanyHint: string;
+  allCompanies: string;
+  openCompany: string;
+  deleteCompany: string;
+  deleteConfirmTitle: string;
+  deleteConfirmDesc: string;
+  deleting: string;
+  companyDeleted: string;
 }
 
 export const simplePafmsI18n: Record<Language, SimplePafmsDict> = {
@@ -453,6 +462,15 @@ export const simplePafmsI18n: Record<Language, SimplePafmsDict> = {
     currency: 'Currency',
     partnersCount: 'Partners',
     noMudarabahLoss: 'Loss borne by investor(s)',
+    yourCompanies: 'Your Companies',
+    selectCompanyHint: 'Tap a company box to view partners, investments, and profit & loss details.',
+    allCompanies: 'All Companies',
+    openCompany: 'Open Details',
+    deleteCompany: 'Delete Company',
+    deleteConfirmTitle: 'Delete this company?',
+    deleteConfirmDesc: 'This will remove the company from your list. Are you sure you want to continue?',
+    deleting: 'Deleting...',
+    companyDeleted: 'Company deleted.',
   },
   ar: {
     pageTitle: 'حسابات الشراكة',
@@ -518,6 +536,15 @@ export const simplePafmsI18n: Record<Language, SimplePafmsDict> = {
     currency: 'العملة',
     partnersCount: 'شركاء',
     noMudarabahLoss: 'الخسارة على رب المال فقط',
+    yourCompanies: 'شركاتك',
+    selectCompanyHint: 'اضغط على بطاقة الشركة لعرض الشركاء والاستثمارات وتفاصيل الأرباح والخسائر.',
+    allCompanies: 'جميع الشركات',
+    openCompany: 'عرض التفاصيل',
+    deleteCompany: 'حذف الشركة',
+    deleteConfirmTitle: 'هل تريد حذف هذه الشركة؟',
+    deleteConfirmDesc: 'سيتم إزالة هذه الشركة من قائمتك. هل أنت متأكد من المتابعة؟',
+    deleting: 'جارٍ الحذف...',
+    companyDeleted: 'تم حذف الشركة.',
   },
   ml: {
     pageTitle: 'പങ്കാളിത്ത കണക്കുകൾ',
@@ -583,5 +610,14 @@ export const simplePafmsI18n: Record<Language, SimplePafmsDict> = {
     currency: 'കറൻസി',
     partnersCount: 'പങ്കാളികൾ',
     noMudarabahLoss: 'നഷ്ടം മൂലധനദാതാവിന് മാത്രം',
+    yourCompanies: 'നിങ്ങളുടെ കമ്പനികൾ',
+    selectCompanyHint: 'പങ്കാളികൾ, നിക്ഷേപം, ലാഭനഷ്ട കണക്കുകൾ എന്നിവ കാണാൻ കമ്പനി ബോക്സിൽ ക്ലിക്ക് ചെയ്യുക.',
+    allCompanies: 'എല്ലാ കമ്പനികളും',
+    openCompany: 'വിശദാംശങ്ങൾ കാണുക',
+    deleteCompany: 'കമ്പനി ഡിലീറ്റ് ചെയ്യുക',
+    deleteConfirmTitle: 'ഈ കമ്പനി ഡിലീറ്റ് ചെയ്യണോ?',
+    deleteConfirmDesc: 'ഈ കമ്പനി നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യപ്പെടും. തുടരണോ?',
+    deleting: 'നീക്കം ചെയ്യുന്നു...',
+    companyDeleted: 'കമ്പനി ഡിലീറ്റ് ചെയ്തു.',
   },
 };

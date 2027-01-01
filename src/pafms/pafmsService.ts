@@ -37,7 +37,9 @@ export async function fetchOwnedBusinesses(uid: string): Promise<PafmsBusiness[]
   try {
     const q = query(collection(db, 'pafms_businesses'), where('ownerUid', '==', uid), limit(30));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PafmsBusiness, 'id'>) }));
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as Omit<PafmsBusiness, 'id'>) }))
+      .filter((b) => b.active !== false);
   } catch (err) {
     handleFirestoreError(err, OperationType.LIST, 'pafms_businesses');
   }
